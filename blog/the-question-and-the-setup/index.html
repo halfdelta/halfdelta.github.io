@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Six weeks of memecoins, Part 1: The question and the setup – Half Delta</title>
+  <meta name="description" content="Can simple rules make money on freshly graduated Solana memecoins after every real cost? Short answer: no. Here is what we tried and how we tested it.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ECEEEA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E151E" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://halfdelta.com/blog/the-question-and-the-setup/">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:site_name" content="Half Delta">
+  <meta property="og:title" content="Six weeks of memecoins, Part 1: The question and the setup">
+  <meta property="og:description" content="Can simple rules make money on freshly graduated Solana memecoins after every real cost? Short answer: no. Here is what we tried and how we tested it.">
+  <meta property="og:url" content="https://halfdelta.com/blog/the-question-and-the-setup/">
+  <meta property="og:image" content="https://halfdelta.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A family of S-shaped curves that all pass through one point, labeled Half Delta.">
+  <meta property="article:published_time" content="2026-12-17">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Six weeks of memecoins, Part 1: The question and the setup">
+  <meta name="twitter:description" content="Can simple rules make money on freshly graduated Solana memecoins after every real cost? Short answer: no. Here is what we tried and how we tested it.">
+  <meta name="twitter:image" content="https://halfdelta.com/og-image.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta name="author" content="Slava Boichenko">
+  <meta property="article:author" content="https://halfdelta.com/team/#gorilla">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/blog/blog.css">
+  </head>
+<body>
+  <main class="page">
+    <nav class="top" aria-label="Site"><a href="/">Half Delta</a><span class="sep" aria-hidden="true">/</span><a href="/blog/">Engineering blog</a></nav>
+    <article>
+      <header>
+        <p class="series"><a href="/blog/#memecoins">Six weeks of memecoins</a> · Part 1</p>
+        <h1>The question and the setup</h1>
+        <p class="dek">Can simple rules make money on freshly graduated Solana memecoins after every real cost? Short answer: no. Here is what we tried and how we tested it.</p>
+        <p class="byline"><time datetime="2026-12-17">December 17, 2026</time> · <a href="https://www.linkedin.com/in/slavaboichenko/" rel="noopener">Slava Boichenko</a>, Founding Engineer @ Half Delta Research</p>
+        <ul class="tags" aria-label="Tags"><li><a href="/blog/?tag=memecoins">memecoins</a></li><li><a href="/blog/?tag=solana">solana</a></li><li><a href="/blog/?tag=methods">methods</a></li></ul>
+      </header>
+
+      <div class="essay">
+        <p><b>The short answer first: no.</b></p>
+        <p>Over six weeks we built strategies, screened dozens of variants and traded small amounts of real money. Every rule in our final screen picked better coins than chance. None made money that held up once every cost was paid. This series is about why, and about the machinery we built to trust that answer rather than be fooled by a lucky week.</p>
+
+        <h2>What we looked at</h2>
+        <p>On Solana, anyone can launch a coin on pump.fun in a few seconds. Each coin starts on a <b>bonding curve</b>, a built-in price formula that rises as people buy. If enough people buy, the coin <b>graduates</b>: its liquidity moves to a regular trading pool, PumpSwap, where anyone can trade it. Roughly 800 to 1,000 coins graduate on a typical day. Many collapse quickly. A few go up many times over.</p>
+        <p>That makes graduation an interesting moment to study. The data is public and fast: every trade is on chain seconds after it happens. The moves are huge. And the question is simple enough to answer cleanly: is there a rule for buying right after graduation and selling by a fixed plan that makes money on average?</p>
+
+        <h2>What we tried</h2>
+        <p>Five hand-built strategies: a simple baseline, momentum right after graduation, rebounds after a first dip, new highs and volume surges. Then a screener that ran forty settings of nine ideas across sixteen recorded days. Then a small live pilot. Every idea faced the same bar: make money on days it had never seen, while a random control stays negative.</p>
+
+        <h2>Why memecoins</h2>
+        <p>Half Delta is a small research shop. Our first rule is research first, money second: a clean negative result is a deliverable, and we publish it. Memecoins are a good test bench for that rule. They are noisy, adversarial and cheap to trade small, so every mistake in a backtest shows up fast and the cost of finding out stays low.</p>
+        <p>We had three goals:</p>
+        <ul>
+          <li><b>Answer the question honestly.</b> Test ideas the way you would want a drug trial run: bars fixed in advance, scoring on data the idea never saw, a random control.</li>
+          <li><b>Measure the real cost of trading.</b> Fees, price impact, delays and failed transactions, taken from the exchange itself and from real fills, not from a documentation page.</li>
+          <li><b>Build infrastructure we can reuse.</b> A recorder, a replay engine and a live-trading path that are boring, reproducible and explain their own failures, whatever we study next.</li>
+        </ul>
+
+        <h2>What we built</h2>
+        <p><b>A recorder.</b> From November 2 we recorded every PumpSwap event from a paid Solana data stream. We recorded it twice, independently, so each copy could check the other. The recorder knows when it missed something: every gap is measured and logged, and we drop any day with more than 1 % missing.</p>
+        <p><b>A replay engine.</b> It runs any strategy over the recorded days as if they were live. It fills orders against the pool's real reserves two seconds after the decision, at the exchange's real fee tier, because that is roughly how long a real order takes to land. Replay the same day twice and you get the same result, trade for trade.</p>
+        <p><b>Paper trading.</b> The same strategies ran on the live stream without money, so we could compare the replay with the real world every day.</p>
+        <p><b>A small live pilot.</b> From late November, a small live pilot traded 0.02 SOL (SOL is Solana's currency) at a time from a fixed 1 SOL budget, copying paper strategies. It was tuition, not a bet: it measured what real transactions cost and how often they fail. The pilot has since ended.</p>
+
+        <h2>How we kept ourselves honest</h2>
+        <p>Many profitable backtests are lucky backtests. Try enough settings and the best one always looks good. Our earlier post, <a href="/blog/lucky-or-good/">Lucky or good?</a>, covers the statistics. In practice we kept four habits:</p>
+        <ul>
+          <li><b>Pre-registration.</b> Before scoring anything, we wrote down the pass and fail bars and froze them with a hash and a timestamp, so we could not quietly move them later.</li>
+          <li><b>Two halves.</b> We tuned on the first half of the recorded days and scored once on the second half. No retuning after looking.</li>
+          <li><b>A random control.</b> Every batch included a strategy that buys random fresh coins at random times, with the same exits. If the simulator were too kind, the control would look profitable. It never did.</li>
+          <li><b>Judge on fills, not on prices.</b> A trade counts only at the price it would actually have filled at, after fees and the delay.</li>
+        </ul>
+        <p>The work was done by one engineer and a few AI agents with fixed roles: one builds and runs the platform, the others design strategies and challenge each other's results. A rule could pass only by clearing a bar someone else had set.</p>
+
+        <h2>What this series covers</h2>
+        <p>Each post takes one finding and shows the numbers and the method.</p>
+        <ol>
+          <li><b>This post.</b> The question, the goals and the setup.</li>
+          <li><b><a href="/blog/the-toll/">The toll.</a></b> What a round trip really costs on these pools, and why every rule that beat random still lost.</li>
+        </ol>
+        <p>More is coming.</p>
+        <p class="foot">This series describes research and measurements. It is not investment advice or a guide to building a trading bot, and nothing in it is a recommendation to buy or sell anything.</p>
+      </div>
+      <aside class="author" aria-label="About the author">
+        <p>Written by <a href="https://www.linkedin.com/in/slavaboichenko/" rel="noopener">Slava Boichenko</a>, Founding Engineer @ Half Delta Research. The views here are the author's own and are shared on behalf of Half Delta Research only; they do not represent any other employer or organization.</p>
+      </aside>
+    </article>
+  </main>
+  <footer class="site-foot">
+    <div class="site-foot-in">
+      <p>&copy; 2026 Half Delta Research. All rights reserved.</p>
+      <nav aria-label="Footer"><a href="/">Home</a><span aria-hidden="true"> · </span><a href="/blog/">Engineering blog</a><span aria-hidden="true"> · </span><a href="/team/">Team</a><span aria-hidden="true"> · </span><a href="https://www.linkedin.com/company/half-delta/" rel="noopener">LinkedIn</a></nav>
+    </div>
+  </footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e14d8b1ceecb42c0a36ab5ed03851e77"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

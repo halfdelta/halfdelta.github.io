@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Six weeks of memecoins, Part 2: The toll – Half Delta</title>
+  <meta name="description" content="A round trip on a freshly graduated pump.fun coin costs about 2.8 % at 0.1 SOL, before any edge. Every rule we tried beat random, and none beat the toll.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ECEEEA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E151E" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://halfdelta.com/blog/the-toll/">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:site_name" content="Half Delta">
+  <meta property="og:title" content="Six weeks of memecoins, Part 2: The toll">
+  <meta property="og:description" content="A round trip on a freshly graduated pump.fun coin costs about 2.8 % at 0.1 SOL, before any edge. Every rule we tried beat random, and none beat the toll.">
+  <meta property="og:url" content="https://halfdelta.com/blog/the-toll/">
+  <meta property="og:image" content="https://halfdelta.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A family of S-shaped curves that all pass through one point, labeled Half Delta.">
+  <meta property="article:published_time" content="2026-12-17">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Six weeks of memecoins, Part 2: The toll">
+  <meta name="twitter:description" content="A round trip on a freshly graduated pump.fun coin costs about 2.8 % at 0.1 SOL, before any edge. Every rule we tried beat random, and none beat the toll.">
+  <meta name="twitter:image" content="https://halfdelta.com/og-image.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta name="author" content="Slava Boichenko">
+  <meta property="article:author" content="https://halfdelta.com/team/#gorilla">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <style>
+    .tollbar { display: flex; height: 38px; border-radius: 3px; overflow: hidden; background: var(--rule); margin: var(--space-2) 0; }
+    .tollbar span { height: 100%; }
+    .keys { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.8rem; color: var(--muted); }
+    .keys i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+    .big { font-size: 2rem; font-variant-numeric: tabular-nums; color: var(--signal); }
+    .tw { display: grid; gap: var(--space-2); margin: var(--space-3) 0; font-family: var(--sans); font-size: var(--text-small); }
+    .tw .r { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) 5.5rem; gap: var(--space-2); align-items: center; }
+    .tw .ax { position: relative; height: 20px; }
+    .tw .ax::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; border-left: 1px solid var(--muted); }
+    .tw .ax i { position: absolute; top: 2px; bottom: 2px; border-radius: 2px; }
+    .tw .v { text-align: right; font-variant-numeric: tabular-nums; }
+    @media (max-width: 560px) { .tw .r { grid-template-columns: minmax(0, 1fr) 5rem; } .tw .r > span:first-child { grid-column: 1 / -1; } }
+    .chk { display: flex !important; justify-content: flex-start !important; align-items: center; font-weight: 400 !important; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <nav class="top" aria-label="Site"><a href="/">Half Delta</a><span class="sep" aria-hidden="true">/</span><a href="/blog/">Engineering blog</a></nav>
+    <article>
+      <header>
+        <p class="series"><a href="/blog/#memecoins">Six weeks of memecoins</a> · Part 2</p>
+        <h1>The toll</h1>
+        <p class="dek">A round trip on a freshly graduated pump.fun coin costs about 2.8 % at 0.1 SOL: 2.3 to 2.4 % in venue fees and about 0.45 % in execution, before any edge. Here is how we measured it, and why no rule we tried could clear it.</p>
+        <p class="byline"><time datetime="2026-12-17">December 17, 2026</time> · <a href="https://www.linkedin.com/in/slavaboichenko/" rel="noopener">Slava Boichenko</a>, Founding Engineer @ Half Delta Research</p>
+        <ul class="tags" aria-label="Tags"><li><a href="/blog/?tag=memecoins">memecoins</a></li><li><a href="/blog/?tag=costs">costs</a></li><li><a href="/blog/?tag=execution">execution</a></li><li><a href="/blog/?tag=backtesting">backtesting</a></li></ul>
+      </header>
+
+      <div class="essay">
+        <p class="note">New to the series? <a href="/blog/the-question-and-the-setup/">Part 1</a> explains the question, what we built and how we kept ourselves honest.</p>
+        <p>In <a href="/blog/the-question-and-the-setup/">part 1</a> we described six weeks of trying to make money buying freshly launched Solana memecoins right after they graduate to a trading pool: five hand-built strategies, a screener of forty settings of nine ideas, and a small live pilot. Every rule in our final screen picked better coins than random. None made money that held up.</p>
+        <p>The reason is a toll. Every round trip, in and out, pays a fixed share of the trade before the price has moved at all, and no rule's edge was larger than it. This post measures that toll two ways: from the exchange's own on-chain fee table, and from simulated fills against the pool's real reserves.</p>
+
+        <div class="calc" id="calc">
+          <h3>The toll, part by part</h3>
+          <div><span class="big" id="tot">2.78 %</span> <span class="hint" id="totsol"></span></div>
+          <div class="tollbar" id="bar" role="img" aria-label="Round-trip toll split into its parts"></div>
+          <div class="keys" id="keys"></div>
+          <div class="calc-grid">
+            <div><label for="sz">Trade size <span class="v" id="szv"></span></label><input id="sz" type="range" min="0.01" max="1" step="0.01" value="0.1"></div>
+            <div><label for="pq">SOL in the pool <span class="v" id="pqv"></span></label><input id="pq" type="range" min="60" max="400" step="5" value="140"></div>
+            <div><label for="fe">Fee a side <span class="v" id="fev"></span></label><input id="fe" type="range" min="100" max="125" step="0.5" value="117"></div>
+            <div><label for="dl">Cost of the 2-second delay <span class="v" id="dlv"></span></label><input id="dl" type="range" min="0" max="60" step="1" value="30"></div>
+          </div>
+          <p class="hint" id="be"></p>
+        </div>
+
+        <h2>The fee, read from the exchange itself</h2>
+        <p>PumpSwap, the pool a pump.fun coin moves to when it graduates, does not charge the 0.30 % that older documentation quotes. Its fee lives in an on-chain account that holds tiers by market cap. A coin under 420 SOL of market cap pays <b>125 bps a side</b>: 2 to the pool, 93 to the protocol and 30 to the coin's creator. From 420 SOL the rate is 120 bps, and it keeps falling in steps for bigger coins. We read the account directly and checked it against 44 real trades.</p>
+        <div class="eq">$$\text{fee} = \left\lceil \text{amount}\times\frac{\text{bps}}{10\,000}\right\rceil$$</div>
+        <p>Buy 0.1 SOL of a coin and sell it at the same price, and you pay about 0.00125 SOL each way: 0.0025 SOL, or 2.5 % of the trade, before the price has moved. Our candidates paid 230 to 243 bps a round trip, a little under 250, because some trading sat in the 120 tier and a losing sell pays a smaller fee.</p>
+
+        <h2>What the curve takes, and what the delay takes</h2>
+        <p>A PumpSwap pool holds $Q$ SOL and $B$ tokens and keeps their product constant. Buying with $\Delta$ SOL moves your average price above the quoted one by a factor of $(1+\Delta/Q)$, so your own footprint is about $\Delta/Q$: some 7 bps a side for 0.1 SOL in a typical 140 SOL pool.</p>
+        <details class="more">
+          <summary>The math behind the curve</summary>
+          <div class="eq">$$Q\cdot B = k \qquad \text{tokens} = \frac{B\,\Delta}{Q+\Delta} \qquad \text{average price} = \frac{Q+\Delta}{B} = \frac{Q}{B}\left(1+\frac{\Delta}{Q}\right)$$</div>
+          <p>If nobody trades in between, selling the same tokens straight back returns exactly $\Delta$ SOL minus fees: the curve gives back what it took.</p>
+        </details>
+        <p>The bigger cost is time. We fill two seconds after the decision, against the pool as it is by then, because that is about how long a real order takes to land. For a rule that buys because the price is rising, the market mostly moves against you in those two seconds.</p>
+        <div class="tbl"><table>
+          <thead><tr><th>Run, 0.1 SOL a trade</th><th class="n">Round trips</th><th class="n">Execution</th><th class="n">95 % interval</th></tr></thead>
+          <tbody>
+            <tr><td>Candidates, pooled</td><td class="n">1,412</td><td class="n">46 bps</td><td class="n">36 to 54</td></tr>
+            <tr><td>Random entry, same exits</td><td class="n">4,627</td><td class="n">23–27 bps</td><td class="n"></td></tr>
+          </tbody>
+        </table></div>
+        <p>About 15 of those 46 bps is the curve. The rest is the delay, paid by rules that chase momentum; random entry, which does not chase, pays about half.</p>
+        <div class="eq">$$\underbrace{2.3\text{–}2.4\,\%}_{\text{fees}} + \underbrace{0.45\,\%}_{\text{execution}} \approx 2.8\,\%\ \text{a round trip}$$</div>
+
+        <h2>Every rule beat random; none beat the toll</h2>
+        <p>Our screener ran each idea over sixteen recorded days at real fees and curve fills, tuned on the first half and scored once on the second. Next to them ran a control that buys random fresh coins at random times with the same exits.</p>
+        <div class="tbl"><table>
+          <thead><tr><th>0.1 SOL a trade</th><th class="n">Mean net per trade</th></tr></thead>
+          <tbody>
+            <tr><td>Random entry</td><td class="n">−0.027 to −0.034 SOL</td></tr>
+            <tr><td>Seven candidates</td><td class="n">−0.0126 to +0.0028 SOL</td></tr>
+          </tbody>
+        </table></div>
+        <p>Every candidate beat random by a wide margin, so the features do pick better coins. The best one netted +0.0028 SOL a trade on days it had never seen, then lost −0.0088 a trade the following week. To net a modest +3 % a trade, a rule needs about 5.8 % gross on every trade, on average. Short-horizon signals on fresh coins do not deliver that after the delay.</p>
+        <div class="eq">$$\mathbb{E}[\text{net}] = p\,\overline{W} - (1-p)\,\overline{L} - \text{toll}$$</div>
+
+        <h2>How flat paper fills flattered us</h2>
+        <p>We ran one strategy, a momentum entry on fresh graduations, over the same sixteen days three times, changing only what we assumed trading costs. With the costs a paper bot usually assumes (a flat fee and a small fixed slippage, filled at the last price), it made <b>+0.62 SOL on 692 trades</b>. With the venue's real fees and the same idealized fills, it lost <b>0.65 SOL on the same 692 trades</b>. Filled against the pool's price curve two seconds after the signal, with real fees, it lost <b>1.21 SOL on 633 trades</b>.</p>
+        <div class="tw" id="tw"></div>
+        <p>Most of that is the toll. On the 613 trades that appear in both the paper run and the real-fill run, fees are about 95 % of the extra cost; execution is the rest. The paper run assumed about 0.8 % a round trip; here the real cost comes to about 2.7 %, within a tenth of the 2.8 % we measured directly on the fills.</p>
+        <p>The rest of the difference is not a cost per trade but a different path. The strategy has its own loss brake: after a run of losses it stops entering for a while. On real fills it lost faster, so the brake refused 79 trades that the paper run took, on 12 of the 16 days. Those 79 trades made <b>+0.55 SOL</b> on paper. One of them, a 4.7× exit, made more than half of paper's whole profit. In their place the real-fill run took 20 trades that lost <b>0.10 SOL</b>. A paper run that understates costs does more than overstate each trade. It can also hand you the one big winner your own risk rule would never have let you take.</p>
+        <details class="more">
+          <summary>The math behind "about 2.7 %"</summary>
+          <div class="eq">$$\underbrace{0.80\,\%}_{\text{paper's own costs}} + \underbrace{1.83\,\%}_{\text{fee gap}} + \underbrace{0.10\,\%}_{\text{execution gap}} = 2.73\,\%$$</div>
+          <p>Both gaps are measured on the 613 shared trades only, so the same trades are compared one to one.</p>
+        </details>
+
+        <h2>What would change our mind</h2>
+        <p>A rule whose mean clears the toll on days it never saw, while a random control on the same days stays negative. We publish the bar so anyone can try. A cheaper venue that lists fresh coins in volume would change the arithmetic; we looked and found none.</p>
+        <p class="foot">All figures are from Half Delta's own replays of recorded market data. This is a description of a measurement, not investment advice.</p>
+      </div>
+      <aside class="author" aria-label="About the author">
+        <p>Written by <a href="https://www.linkedin.com/in/slavaboichenko/" rel="noopener">Slava Boichenko</a>, Founding Engineer @ Half Delta Research. The views here are the author's own and are shared on behalf of Half Delta Research only; they do not represent any other employer or organization.</p>
+      </aside>
+    </article>
+  </main>
+  <footer class="site-foot">
+    <div class="site-foot-in">
+      <p>&copy; 2026 Half Delta Research. All rights reserved.</p>
+      <nav aria-label="Footer"><a href="/">Home</a><span aria-hidden="true"> · </span><a href="/blog/">Engineering blog</a><span aria-hidden="true"> · </span><a href="/team/">Team</a><span aria-hidden="true"> · </span><a href="https://www.linkedin.com/company/half-delta/" rel="noopener">LinkedIn</a></nav>
+    </div>
+  </footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <script>
+  {
+    const $ = id => document.getElementById(id);
+    try { renderMathInElement(document.body, {delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false}); } catch (e) {}
+    const parts = [{k:"fee",n:"Venue fees",c:"var(--signal)"},{k:"imp",n:"Curve impact",c:"color-mix(in srgb, var(--signal) 60%, var(--paper))"},{k:"del",n:"2-second delay",c:"color-mix(in srgb, var(--signal) 30%, var(--paper))"}];
+    $("keys").innerHTML = parts.map(p => `<span><i style="background:${p.c}"></i>${p.n} <b id="k-${p.k}"></b></span>`).join("");
+    function calc() {
+      const s=+$("sz").value, q=+$("pq").value, f=+$("fe").value, d=+$("dl").value;
+      const v={fee:2*f, imp:2*s/q*1e4, del:d, fix: 0};
+      const t=v.fee+v.imp+v.del;
+      $("szv").textContent=s.toFixed(2)+" SOL"; $("pqv").textContent=q+" SOL"; $("fev").textContent=f+" bps"; $("dlv").textContent=d+" bps";
+      $("tot").textContent=(t/100).toFixed(2)+" %";
+      $("totsol").textContent="a round trip: "+(t/1e4*s).toFixed(5)+" SOL on "+s.toFixed(2)+" SOL";
+      $("bar").innerHTML=parts.map(p=>`<span style="width:${(v[p.k]/t*100).toFixed(2)}%;background:${p.c}"></span>`).join("");
+      parts.forEach(p=>$("k-"+p.k).textContent=Math.round(v[p.k])+" bps");
+      $("be").textContent="To net +3 % a trade, a rule needs about "+(3+t/100).toFixed(1)+" % gross on every trade, on average.";
+    }
+    ["sz","pq","fe","dl"].forEach(id=>$(id).addEventListener("input",calc)); calc();
+    const rows=[{n:"Flat fills, paper's fees",t:692,v:0.6248},{n:"Flat fills, real fees",t:692,v:-0.6464},{n:"Curve fills 2 s later, real fees",t:633,v:-1.2115}];
+    $("tw").innerHTML=rows.map(r=>{const w=Math.abs(r.v)/1.3*50,l=r.v<0?50-w:50;const c=r.v<0?"var(--red, #B23A2E)":"var(--green, #1F7A4D)";return `<div class="r"><span>${r.n} · ${r.t} trades</span><div class="ax"><i style="left:${l}%;width:${w}%;background:${c}"></i></div><span class="v">${r.v>0?"+":"−"}${Math.abs(r.v).toFixed(2)} SOL</span></div>`}).join("");
+  }
+  </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e14d8b1ceecb42c0a36ab5ed03851e77"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
