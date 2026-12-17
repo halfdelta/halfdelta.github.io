@@ -66,6 +66,21 @@
   line-height: 1.2;
 }
 
+.who h2 .aka {
+  display: inline-block;
+  margin-left: var(--space-1);
+  font-family: var(--sans);
+  font-size: var(--text-small);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+.role a { color: var(--signal); }
+.member:target h2 { text-decoration: underline; text-decoration-color: var(--signal); text-underline-offset: 0.25em; }
+html { scroll-padding-top: var(--space-4); }
+
+
 .role {
   margin: var(--space-1) 0 var(--space-3);
   font-size: var(--text-small);
