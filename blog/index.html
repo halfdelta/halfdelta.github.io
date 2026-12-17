@@ -33,17 +33,41 @@
     <h1>Engineering blog</h1>
     <p class="dek">Engineering and research writing from Half Delta Research.</p>
     <div class="author">
-      <p>Written by the <a href="/team/#gorilla">Founding Engineer</a> of Half Delta Research.</p>
-      <p>The views here are the author's own and are shared on behalf of Half Delta Research only; they do not represent any other employer or organization.</p>
+      <p>The views here are the authors' own and are shared on behalf of Half Delta Research only; they do not represent any other employer or organization.</p>
     </div>
-    <!-- One <li> per post, newest first. -->
-    <ul class="entries">
-      <li>
-        <time datetime="2026-11-16">November 16, 2026</time>
-        <a href="/blog/lucky-or-good/">Lucky or good? Testing a tuned strategy for luck</a>
-        <p>Try enough settings and keep the best one, and its result looks better than it is. Here is how we measure how much better, and how we turn that into a go or no-go call.</p>
-      </li>
-    </ul>
+    <div class="tagbar" id="tagbar" role="group" aria-label="Filter by tag" hidden></div>
+    <!-- Sections. One <li> per post, newest first; data-tags is space-separated and matches the post's tag list. -->
+    <section class="blog-section" id="memecoins" aria-labelledby="h-memecoins">
+      <h2 id="h-memecoins">Six weeks of memecoins</h2>
+      <p class="section-dek">Six weeks trying to trade freshly launched Solana memecoins: what we built, what we measured and what we killed.</p>
+      <ul class="entries">
+        <li data-tags="memecoins costs execution backtesting">
+          <span class="part">Part 2 · <time datetime="2026-12-17">December 17, 2026</time></span>
+          <a href="/blog/the-toll/">The toll</a>
+          <p>A round trip on a fresh pump.fun graduate costs about 2.8 % at 0.1 SOL. Every rule we tried beat random, and none beat the toll.</p>
+          <ul class="tags"><li><a href="?tag=memecoins">memecoins</a></li><li><a href="?tag=costs">costs</a></li><li><a href="?tag=execution">execution</a></li><li><a href="?tag=backtesting">backtesting</a></li></ul>
+        </li>
+        <li data-tags="memecoins solana methods">
+          <span class="part">Part 1 · <time datetime="2026-12-17">December 17, 2026</time></span>
+          <a href="/blog/the-question-and-the-setup/">The question and the setup</a>
+          <p>The question, the goals, what we built and how we kept ourselves honest.</p>
+          <ul class="tags"><li><a href="?tag=memecoins">memecoins</a></li><li><a href="?tag=solana">solana</a></li><li><a href="?tag=methods">methods</a></li></ul>
+        </li>
+      </ul>
+    </section>
+    <section class="blog-section" id="methods" aria-labelledby="h-methods">
+      <h2 id="h-methods">Methods and platform</h2>
+      <p class="section-dek">How we test trading strategies, and the systems that run them.</p>
+      <ul class="entries">
+        <li data-tags="statistics backtesting methods">
+          <time datetime="2026-11-16">November 16, 2026</time>
+          <a href="/blog/lucky-or-good/">Lucky or good? Testing a tuned strategy for luck</a>
+          <p>Try enough settings and keep the best one, and its result looks better than it is. Here is how we measure how much better, and how we turn that into a go or no-go call.</p>
+          <ul class="tags"><li><a href="?tag=statistics">statistics</a></li><li><a href="?tag=backtesting">backtesting</a></li><li><a href="?tag=methods">methods</a></li></ul>
+        </li>
+      </ul>
+    </section>
+    <p class="filter-empty" id="filter-empty" hidden>No posts with this tag yet.</p>
   </main>
   <footer class="site-foot">
     <div class="site-foot-in">
@@ -52,5 +76,6 @@
     </div>
   </footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e14d8b1ceecb42c0a36ab5ed03851e77"}'></script><!-- End Cloudflare Web Analytics -->
+  <script src="/blog/filter.js" defer></script>
 </body>
 </html>
