@@ -1,0 +1,1583 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Iqn7blGvdap+8ErDiCq/Huas5yKoVY3yHGf/oXz4TjU='; style-src 'sha256-As8VpBG7G4Yb42nm54WdI4ua2GDZhUjNJunib4eU+Ek='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What did your options really make? – Half Delta</title>
+  <meta name="description" content="Reads a Robinhood account activity CSV in your browser and adds the options and the stock together, stock by stock.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ECEEEA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E151E" media="(prefers-color-scheme: dark)">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzE2MjAyQyIvPjxwYXRoIGQ9Ik0zIDIzLjVDOSAyMy41IDExIDE2IDE2IDE2UzIzIDguNSAyOSA4LjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0RDRTJFOSIgc3Ryb2tlLW9wYWNpdHk9Ii40IiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTMgMjYuNUMxMi41IDI2LjUgMTQgMTYgMTYgMTZTMTkuNSA1LjUgMjkgNS41IiBmaWxsPSJub25lIiBzdHJva2U9IiM4RkE0RkYiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIzLjQiIGZpbGw9IiMxNjIwMkMiIHN0cm9rZT0iI0VDRUVFQSIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48L3N2Zz4=">
+  <style>
+/* Colors, type and spacing follow the public site's style.css and blog.css. System fonts only. */
+:root {
+  --paper: #ECEEEA; --ink: #16202C; --muted: #4A5563; --signal: #2747C9;
+  --rule: rgba(22, 32, 44, 0.14); --edge: rgba(22, 32, 44, 0.5);
+  --red: #B3372E; --amber: #7F5400; --tint-red: rgba(179, 55, 46, 0.1);
+  --tint-amber: rgba(184, 120, 0, 0.14); --tint-ink: rgba(22, 32, 44, 0.05);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "URW Palladio L", P052, Charter, "Bitstream Charter", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0E151E; --ink: #DCE2E9; --muted: #97A3B1; --signal: #8FA4FF;
+    --rule: rgba(220, 226, 233, 0.13); --edge: rgba(220, 226, 233, 0.45);
+    --red: #F08A80; --amber: #E3B04B; --tint-red: rgba(240, 138, 128, 0.12);
+    --tint-amber: rgba(227, 176, 75, 0.14); --tint-ink: rgba(220, 226, 233, 0.06);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 1rem; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 1rem/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
+}
+.page { max-width: 54rem; margin: 0 auto; padding: 1.5rem 16px 4rem; }
+.top {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1.5rem; margin: 0 0 2rem;
+  border-bottom: 1px solid var(--rule); font-size: 0.875rem; color: var(--muted);
+}
+.top p { display: flex; gap: 0.85rem; margin: 0; padding: 0.6rem 0; }
+.top b { color: var(--ink); font-weight: 400; }
+.top nav { display: flex; gap: 1.25rem; }
+.top nav a { display: block; padding: 0.6rem 0; }
+.top nav a[aria-current] { color: var(--ink); text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+.sep { opacity: 0.5; }
+h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.008em; line-height: 1.15; }
+h1 { margin: 0 0 0.9rem; max-width: 42rem; font-size: clamp(1.9rem, 1.4rem + 2vw, 2.8rem); text-wrap: balance; }
+h2 { margin: 0 0 0.6rem; font-size: 1.35rem; }
+h3 { margin: 1.5rem 0 0.35rem; font-size: 1rem; font-weight: 600; }
+p { margin: 0 0 0.85rem; }
+.dek { margin-bottom: 2rem; font-size: 1.125rem; line-height: 1.45; color: var(--muted); }
+.dek, .prose > *, .lead, .warn, .stocks > p { max-width: 40rem; }
+.lead { margin-bottom: 1.25rem; font-size: 1.0625rem; }
+.lead p { margin-bottom: 0.4rem; }
+.prose h2 { margin-top: 2.25rem; }
+.small { font-size: 0.875rem; color: var(--muted); }
+a { color: var(--signal); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 2px; }
+h1:focus { outline: none; }
+code { font-family: var(--mono); font-size: 0.88em; }
+section { margin-bottom: 2.75rem; }
+.prose li { margin-bottom: 0.5rem; }
+.prose ol, .prose ul { margin: 0 0 0.85rem; padding-left: 1.3rem; }
+
+.panel { padding: 1.25rem; border: 1px solid var(--rule); border-radius: 4px; }
+.panel > :last-child { margin-bottom: 0; }
+label.file { display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.875rem; }
+.panel input[type="file"] { margin-bottom: 0.85rem; }
+/* The two ways in: your own file, or the made-up one. */
+.ways { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2.5rem; align-items: start; }
+.ways > section { margin: 0; }
+.example { padding-top: 1.25rem; }
+.phone-only { display: none; }
+.link { min-height: 0; padding: 0; color: var(--signal); font-size: inherit; border: 0; text-decoration: underline; text-underline-offset: 0.2em; }
+.link:hover { background: none; }
+input[type="file"] { display: block; width: 100%; max-width: 100%; font: inherit; font-size: 0.875rem; color: var(--ink); }
+button, .button, input[type="file"]::file-selector-button {
+  font: inherit; font-size: 0.875rem; min-height: 2.5rem; padding: 0.4rem 0.9rem; color: var(--ink);
+  background: transparent; border: 1px solid var(--edge); border-radius: 3px; cursor: pointer;
+}
+input[type="file"]::file-selector-button { margin-right: 0.75rem; color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.button { display: inline-flex; align-items: center; text-decoration: none; }
+.button.first { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.button.first:hover { color: var(--paper); background: var(--ink); text-decoration: underline; }
+button:hover, .button:hover { border-color: var(--ink); background: var(--tint-ink); }
+.status:empty { display: none; }
+.status { font-size: 0.875rem; }
+.alert { padding: 0.7rem 0.85rem; background: var(--tint-red); border: 1px solid var(--red); border-radius: 4px; }
+.warn { padding: 0.7rem 0.85rem; background: var(--tint-amber); border: 1px solid var(--amber); border-radius: 4px; }
+
+/* Which file the page is showing. */
+.strip {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem;
+  margin: 0 0 2rem; padding: 0.5rem 0.5rem 0.5rem 0.85rem; font-size: 0.875rem; background: var(--tint-ink); border-radius: 4px;
+}
+.strip p { flex: 1 1 14rem; min-width: 0; margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.strip b { margin-right: 0.35rem; color: var(--ink); }
+.back { margin: 0 0 0.75rem; font-size: 0.875rem; }
+.back a { display: inline-block; padding: 0.35rem 0; }
+.back a::before { content: ""; display: inline-block; width: 0.45em; height: 0.45em; margin: 0 0.5em 0.1em 0.1em; border: solid currentColor; border-width: 0 0 1.5px 1.5px; transform: rotate(45deg); }
+.key { max-width: 40rem; margin: 0 0 0.85rem; }
+.key dt { font-weight: 600; }
+.key dd { margin: 0 0 0.6rem; }
+
+
+.warn a { white-space: nowrap; }
+.warn { margin-bottom: 1.5rem; }
+/* A sum written out, with a rule above each total. */
+.ledger { max-width: 34rem; margin-bottom: 1rem; }
+.ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ledger th, .ledger td { padding-left: 0; padding-right: 0; border: 0; }
+.ledger th { padding-right: 1.5rem; font-weight: 400; }
+.ledger .part th, .ledger .sub th, .ledger .sub td, .ledger .sum th, .ledger .sum td { font-weight: 600; }
+.ledger .sub th, .ledger .sub td { border-top: 1px solid var(--rule); padding-bottom: 1.1rem; }
+.ledger .sum th, .ledger .sum td { border-top: 1px solid var(--ink); font-size: 1.125rem; }
+
+/* The list of stocks. A stock's name opens its page; the whole row takes the click. */
+.stocks { margin-top: 3rem; }
+.stocks h3 { margin-top: 1.75rem; }
+.stock-list th a { font-weight: 600; }
+.go { cursor: pointer; }
+.go:hover { background: var(--tint-ink); }
+.stock-list { margin-bottom: 1.25rem; }
+.day { white-space: nowrap; }
+.stock-list.open th:last-child, .reason { width: 42%; padding-left: 1.5rem; }
+.reason span { display: block; }
+.next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
+.next p { flex: 1 1 20rem; max-width: 34rem; margin: 0; }
+.more ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+.more { margin-top: 3.5rem; }
+.more li { display: grid; grid-template-columns: 17rem 1fr; gap: 0.15rem 1.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
+.more li p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+.beside { display: flex; justify-content: space-between; gap: 1rem; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+.beside a { padding: 0.5rem 0; }
+#results > section { margin-top: 2.5rem; }
+#results > section.stocks { margin-top: 3rem; }
+.neg { color: var(--red); }
+.soft { color: var(--muted); }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+caption { padding-bottom: 0.4rem; text-align: left; font-size: 0.875rem; color: var(--muted); }
+th, td { padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+thead th { border-bottom-color: var(--ink); font-weight: 600; vertical-align: bottom; }
+tbody th { font-weight: 600; }
+tfoot th, tfoot td { border-bottom: 0; border-top: 1px solid var(--ink); font-weight: 600; }
+table.cards { margin-bottom: 1.25rem; }
+tfoot th { white-space: nowrap; }
+.n { text-align: right; white-space: nowrap; }
+.scroll { overflow-x: auto; margin-bottom: 1rem; }
+.why { display: block; margin-top: 0.2rem; font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+
+.plain, .trades { margin-bottom: 1rem; }
+.narrow { max-width: 24rem; }
+.pricer { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1rem 3rem; align-items: start; }
+.pricer > .at:only-child { grid-column: 1 / -1; }
+.fields { display: grid; gap: 1.1rem; }
+.at p { margin: 0; }
+.bad { display: block; font-size: 0.875rem; color: var(--red); }
+#results > section.one { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+.cells { display: flex; flex-wrap: wrap; gap: 0.75rem 3rem; margin: 0 0 1rem; }
+.cells dt { font-size: 0.875rem; color: var(--muted); }
+.cells dd { margin: 0; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.steps { margin: 0 0 2rem; padding-left: 1.3rem; max-width: 40rem; }
+.steps li { margin-bottom: 1.5rem; }
+.steps li::marker { font-family: var(--serif); font-size: 1.35rem; }
+.steps .field { max-width: 15rem; margin-top: 1rem; }
+.field label { display: block; font-size: 0.875rem; font-weight: 600; }
+.field .hint { display: block; margin-top: 0.35rem; font-size: 0.8rem; color: var(--muted); }
+.field input, select {
+  width: 100%; min-height: 2.5rem; margin-top: 0.25rem; padding: 0.4rem 0.6rem; font: inherit; color: var(--ink);
+  background: transparent; border: 1px solid var(--edge); border-radius: 3px;
+}
+select { background: var(--paper); }
+.field input[aria-invalid="true"] { border-color: var(--red); }
+.tick { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0 0 0.85rem; }
+.tick input { flex: none; width: 1.2rem; height: 1.2rem; margin: 0.15rem 0 0; accent-color: var(--signal); }
+
+details { margin: 0 0 1rem; padding: 0.7rem 0.85rem; background: var(--tint-ink); border-radius: 4px; }
+summary { cursor: pointer; font-weight: 600; }
+details[open] > summary { margin-bottom: 0.75rem; }
+.rowlist { margin: 0; padding-left: 1.2rem; font-size: 0.875rem; }
+.rowlist li { margin-bottom: 0.6rem; }
+.rowlist code { display: block; color: var(--muted); overflow-wrap: anywhere; }
+
+.foot { margin-top: 3.5rem; padding-top: 0.85rem; border-top: 1px solid var(--rule); font-size: 0.875rem; color: var(--muted); }
+.foot p { max-width: 40rem; margin-bottom: 0.5rem; }
+
+/* Phones: wide tables are restacked, so nothing scrolls sideways. Two-column sums stay as they are. */
+@media (max-width: 640px) {
+  .top { margin-bottom: 1.5rem; }
+  .top p { padding-bottom: 0; }
+  .panel { padding: 1rem; }
+  .ways { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .example { padding-top: 0; }
+  .phone-only { display: block; }
+  .strip { margin-bottom: 1.5rem; }
+  .pricer { grid-template-columns: minmax(0, 1fr); }
+  .more li { grid-template-columns: minmax(0, 1fr); }
+  .stocks { margin-top: 2.25rem; }
+  .plain th, .plain td { padding-left: 0; padding-right: 0.5rem; }
+  .plain .n:last-child { padding-right: 0; }
+  .plain thead th { white-space: normal; }
+
+  .stock-list, .stock-list caption, .stock-list tbody, .trades, .trades caption, .trades tbody { display: block; }
+  .stock-list thead, .trades thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .stock-list th, .stock-list td, .trades td { padding: 0; border: 0; }
+  /* One stock: its name and total on the first line, what the total is made of under it. */
+  .stock-list tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0.2rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
+  .stock-list tbody tr:first-child, .trades tbody tr:first-child { border-top: 1px solid var(--ink); }
+  .stock-list tbody th { font-size: 1.0625rem; }
+  .stock-list td.n { display: flex; justify-content: space-between; gap: 0.5rem; }
+  .stock-list td.n::before { content: attr(data-label); color: var(--muted); font-weight: 400; }
+  .stock-list td:nth-child(4) { grid-row: 1; grid-column: 2; font-weight: 600; }
+  .stock-list.open tr { grid-template-columns: 4fr 5fr; }
+  .stock-list td:nth-child(2), .stock-list td:nth-child(3) { grid-row: 2; font-size: 0.875rem; }
+  .stock-list td.reason { padding-left: 0; grid-column: 1 / -1; width: auto; }
+  .trades tr { display: grid; grid-template-columns: 1fr auto auto; gap: 0.15rem 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+  .trades .day { color: var(--muted); }
+  .trades .price:not(:empty)::before { content: "at "; color: var(--muted); }
+  .trades .what { grid-row: 2; grid-column: 1 / -1; }
+
+  .cards, .cards caption, .cards tbody, .cards tfoot, .cards tr, .cards th, .cards td { display: block; }
+  .cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cards tr { margin-bottom: 0.85rem; padding: 0.6rem 0.85rem; border: 1px solid var(--rule); border-radius: 4px; }
+  .cards th, .cards td { padding: 0.2rem 0; border: 0; text-align: left; }
+  .cards tbody th { font-size: 1.05rem; }
+  .cards td[data-label] { display: flex; justify-content: space-between; gap: 1rem; }
+  .cards td[data-label]::before { content: attr(data-label); color: var(--muted); font-weight: 400; }
+}
+@media print { .panel, .back, .beside, .strip button, .top nav { display: none; } }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <p><b>Half Delta</b><span class="sep" aria-hidden="true">/</span><span>Options record check</span></p>
+      <nav aria-label="About this page"><a href="#check">Where your file goes</a><a href="#counts">How it counts</a></nav>
+    </header>
+    <main>
+    <section id="start" aria-labelledby="h-start">
+      <h1 id="h-start" tabindex="-1">What did your options really make?</h1>
+      <p class="dek">Selling options shows up as cash straight away. The losses often show up later, in the shares. This page reads your Robinhood activity file and adds the two together, stock by stock.</p>
+      <noscript><p class="alert">The arithmetic runs in JavaScript on your own computer. It is turned off, so this page cannot read a file.</p></noscript>
+      <div class="ways">
+        <section class="panel" id="drop" aria-labelledby="h-file">
+          <h2 id="h-file">Use your own file</h2>
+          <p id="file-help">You need the account activity report, as CSV. In Robinhood it is under <b>Reports and statements</b>. Ask for the longest date range you can, ideally back to the day you opened the account.</p>
+          <label class="file" for="file">Account activity CSV</label>
+          <input type="file" id="file" accept=".csv,text/csv" aria-describedby="file-help file-stays">
+          <p id="status" role="status" class="status"></p>
+          <p id="loaded" class="status" hidden><a href="#result">Go to the result</a></p>
+          <p id="error" role="alert" class="alert" hidden></p>
+          <p class="small" id="file-stays">The file is read inside this browser tab. The page has no code to upload it, and nothing is saved. <a href="#check">Check that yourself.</a></p>
+          <p class="phone-only small">File on another computer? <button type="button" class="link" data-try>See it with made-up data</button> now, and open this page there later.</p>
+        </section>
+        <section class="example" aria-labelledby="h-example">
+          <h2 id="h-example">See it with made-up data</h2>
+          <div id="example"></div>
+          <button type="button" id="try" data-try>Try it with made-up data</button>
+        </section>
+      </div>
+    </section>
+
+    <div id="results" hidden></div>
+
+    <section class="prose" id="check" aria-labelledby="h-check">
+      <p class="back"><a href="#start" data-back>Back</a></p>
+      <h1 id="h-check" tabindex="-1">Where your file goes, and how to check</h1>
+      <p>You should not have to take our word for where your file goes. Here are three checks, strongest first.</p>
+      <ol>
+        <li><b>Use it with the internet off.</b> Save this page to your computer (File, Save Page As, and pick the choice that saves only the page: “HTML Only” in Chrome and Firefox, “Page Source” in Safari). Turn off Wi-Fi and unplug any network cable. Open the saved file in a new private window and choose your CSV. Everything works. Close that window before you go back online. A page that has no connection while it holds your file, and is closed before the connection returns, has had no chance to send it.</li>
+        <li><b>Watch the network.</b> Open your browser’s developer tools (F12, or Option-Command-I on a Mac) and pick the Network tab. Clear the list, then choose your file. No address appears in it. Safari may add a line that starts with <code>blob:</code>, which is the browser reading the file from your own disk.</li>
+        <li><b>Read the code.</b> View the page source. It is one file with everything in it, not shortened or scrambled, with the arithmetic first and the display after it. The script never uses <code>fetch</code>, <code>XMLHttpRequest</code>, <code>WebSocket</code>, <code>sendBeacon</code>, <code>localStorage</code> or <code>cookie</code>: search for them and the only place you will find them is this paragraph. It uses the browser’s address, called “location” in the code, only to move between the views in this file.</li>
+      </ol>
+      <h2>What the browser enforces, and what it does not</h2>
+      <p>Near the top of the source is a line called <code>Content-Security-Policy</code>. It tells your browser to refuse background requests from this page’s code, forms it might send, pictures, fonts and scripts from another address, and any script or style other than the exact ones in the file. The browser applies it even if we made a mistake in the code.</p>
+      <p>It has limits. It does not stop a page from sending you to another address, and an address can carry data; this page has no code that does that, but the rule is not what prevents it. The same goes for direct browser-to-browser connections (WebRTC). It does not cover your browser’s extensions, which may be able to read any page you open, or other software on your computer. And if you opened this page on the web, whoever hosts it can see that you visited, as with any site. The first check does not rely on the rule or on our word. It settles what this page can do; no page can answer for your extensions or your computer.</p>
+    </section>
+
+    <section class="prose" id="counts" aria-labelledby="h-how">
+      <p class="back"><a href="#start" data-back>Back</a></p>
+      <h1 id="h-how" tabindex="-1">How it counts</h1>
+      <ul>
+        <li><b>Stock by stock.</b> For every stock you traded options on, it adds all the money in and out for options and for shares: buys, sales and dividends. Stocks you never traded options on are left out. Fees that are already inside a row’s amount are counted.</li>
+        <li><b>Fully closed</b> means no shares and no option contracts are left, and every option closed in the file was also opened in it. Only then does the page say what you made or lost.</li>
+        <li><b>Matching.</b> A closing trade is matched to the oldest open trade in the same contract. “Rolled” means bought back on a day you sold another contract of the same type on the same stock.</li>
+        <li><b>The range around the average</b> comes from drawing your closed trades again at random 10,000 times, always with the same random numbers, so the same file gives the same range.</li>
+      </ul>
+      <h2>What it cannot do</h2>
+      <ul>
+        <li>It reads Robinhood’s account activity CSV and no other file.</li>
+        <li>It does not adjust for splits, mergers or transferred shares. It lists such rows when it sees them.</li>
+        <li>It has no prices. What shares or open contracts are worth today is up to you to type in.</li>
+        <li>In the comparison with holding, it values open options at intrinsic value (what exercising them would be worth), not at quoted prices. It is refused when an option expired with no closing row and the stock’s close shows it was worth something, or there is no close to check.</li>
+        <li>It is not a tax record, and it does not know about wash sales.</li>
+      </ul>
+    </section>
+    </main>
+
+    <footer class="foot">
+      <p>For information only. This page describes a past record. It is not investment, tax or legal advice, and it does not suggest any trade.</p>
+      <p>Not affiliated with, endorsed by or connected to Robinhood. Robinhood is a trademark of its owner and is named here only to say which file the page reads.</p>
+      <p>&copy; 2026 Half Delta Research.</p>
+    </footer>
+  </div>
+<script>
+/* The arithmetic. A port of tools/options_audit/audit.py: same parsing, same first-in-first-out matching,
+   same sums, same seeded resampling. Nothing in this part touches the page, a file or the network. */
+const Audit = (() => {
+  'use strict';
+
+  const OPT = /([A-Z][A-Z.]*)\s+(\d{1,2}\/\d{1,2}\/\d{4})\s+(Put|Call)\s+\$([\d,]+(?:\.\d+)?)/;
+  const OPENS = { STO: 'short', BTO: 'long' };
+  const CLOSES = { BTC: ['short', 'bought_back'], STC: ['long', 'sold'] };
+  const ENDS = { OEXP: 'expired', OASGN: 'assigned', OEXCS: 'exercised' };
+  const STOCK = new Set(['BUY', 'SELL', 'CDIV']);
+  // Money moved in or out of the account.
+  const EXTERNAL = new Set(['ACH', 'RTP', 'XENT', 'XENT_CC', 'DCF', 'WIRE', 'JNLC', 'JNLS']);
+  const SEED = 768, DRAWS = 10000, EPS = 1e-9;
+  const COLUMNS = ['activity date', 'instrument', 'description', 'trans code', 'quantity', 'price', 'amount'];
+
+  const isOptionCode = (c) => c in OPENS || c in CLOSES || c in ENDS;
+
+  // ------------------------------------------------------------------------------------------- numbers and dates
+
+  // Compensated sum, the same one Python 3.12's sum() uses, so totals agree to the last bit.
+  function sum(xs) {
+    let total = 0, c = 0;
+    for (const x of xs) {
+      const t = total + x;
+      if (Math.abs(total) >= Math.abs(x)) c += (total - t) + x; else c += (x - t) + total;
+      total = t;
+    }
+    return c && Number.isFinite(c) ? total + c : total;
+  }
+
+  // Two decimals; an exact half goes to the even cent, as in Python's round().
+  function round2(x) {
+    if (!Number.isFinite(x)) return x;
+    if (Number.isInteger(x * 8) && Math.abs(x * 8) % 2 === 1) {
+      const low = Math.floor(x * 100);
+      return (low % 2 === 0 ? low : low + 1) / 100;
+    }
+    return Number(x.toFixed(2));
+  }
+
+  function decimal(s, what) {
+    const t = s.trim();
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t)) throw new Error(what + ' is not a number: ' + s);
+    return Number(t);
+  }
+
+  // '$1,234.50' is 1234.5; '($84.96)' is -84.96; '' is 0.
+  function money(raw, what = 'The amount') {
+    let s = (raw || '').trim();
+    if (!s) return 0;
+    if (s.startsWith('(') !== s.endsWith(')')) throw new Error(what + ' has an unmatched bracket: ' + s);
+    let neg = s.startsWith('(');
+    s = s.replace(/^[()]+|[()]+$/g, '').replace(/[$,]/g, '');
+    if (s.startsWith('-')) { neg = true; s = s.slice(1); }
+    const v = s ? decimal(s, what) : 0;
+    return neg ? -v : v;
+  }
+
+  function quantity(raw) {
+    let s = (raw || '').trim().replace(/,/g, '');
+    if (s.endsWith('S')) s = s.slice(0, -1); // some quantities are written "3S"
+    return s ? decimal(s, 'The quantity') : 0;
+  }
+
+  const pad = (n, w = 2) => String(n).padStart(w, '0');
+
+  // '2/16/2024' is '2024-02-16'. Dates stay text: they sort correctly and no time zone can shift them.
+  function day(raw) {
+    const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(raw.trim());
+    if (m) {
+      const [mo, d, y] = [+m[1], +m[2], +m[3]];
+      const t = new Date(Date.UTC(y, mo - 1, d));
+      if (y >= 100 && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d) return `${pad(y, 4)}-${pad(mo)}-${pad(d)}`;
+    }
+    throw new Error('Not a real date: ' + raw);
+  }
+
+  const daysBetween = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+
+  // ------------------------------------------------------------------------------------------------------ reading
+
+  // CSV with quoted fields that may hold commas, doubled quotes and line breaks. Each record keeps its line number.
+  function parseCsv(text) {
+    const records = [];
+    let rec = [], field = '', inQ = false, atStart = true, line = 1, from = 1;
+    const endField = () => { rec.push(field); field = ''; atStart = true; };
+    const endRecord = () => {
+      if (rec.length || field !== '' || !atStart) { endField(); records.push({ line: from, cells: rec }); }
+      rec = [];
+    };
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '\n' || (ch === '\r' && text[i + 1] !== '\n')) line++;
+      if (inQ) {
+        if (ch !== '"') field += ch;
+        else if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false;
+      } else if (ch === '"' && atStart) { inQ = true; atStart = false;
+      } else if (ch === ',') endField();
+      else if (ch === '\n' || ch === '\r') {
+        endRecord();
+        if (ch === '\r' && text[i + 1] === '\n') { i++; line++; }
+        from = line;
+      } else { field += ch; atStart = false; }
+    }
+    endRecord();
+    return { records, cutOff: inQ };
+  }
+
+  function table(text, required) {
+    const { records, cutOff } = parseCsv(text.replace(/^\uFEFF/, ''));
+    const head = records.length ? records[0].cells.map((h) => h.trim().toLowerCase()) : [];
+    const missing = required.filter((c) => !head.includes(c));
+    const rows = records.slice(1).map(({ line, cells }) => {
+      const r = {};
+      head.forEach((h, i) => { r[h] = cells[i] || ''; });
+      return { line, cells, r };
+    });
+    return { head, missing, rows, cutOff };
+  }
+
+  function parseContract(desc) {
+    const m = OPT.exec(desc || '');
+    if (!m) return null;
+    const strike = decimal(m[4].replace(/,/g, ''), 'The strike');
+    const c = { root: m[1], expiry: day(m[2]), right: m[3] === 'Put' ? 'P' : 'C', strike };
+    c.label = `${c.root} ${c.expiry} ${c.right} ${Number(strike.toPrecision(6))}`;
+    c.key = `${c.root}|${c.expiry}|${c.right}|${strike}`;
+    return c;
+  }
+
+  /* Returns the rows in time order, plus everything that needs a person's eye:
+     leftOut   rows that could not be read and are in no number on the page
+     partly    rows that were read but only partly used, with the reason
+     textLines lines that are plain text and not activity (the export ends with a disclaimer) */
+  function readActivity(text) {
+    if (/^(PK\u0003|%PDF|\u00D0\u00CF)/.test(text) || text.includes('\0')) {
+      throw new Error('This is not a CSV text file. It looks like a spreadsheet, PDF or other binary file. Export the account activity as CSV and choose that file.');
+    }
+    const t = table(text, COLUMNS);
+    if (t.missing.length === COLUMNS.length) {
+      throw new Error('This does not look like a Robinhood account activity CSV. The first line should name columns such as Activity Date, Trans Code and Amount, and none of them is there.');
+    }
+    if (t.missing.length) {
+      throw new Error('This is not the layout this page knows. Missing column' + (t.missing.length > 1 ? 's' : '') + ': ' + t.missing.join(', ') + '.');
+    }
+    const rows = [], leftOut = [], partly = [], textLines = [];
+    for (const { line, cells, r } of t.rows) {
+      const shown = cells.map((c) => c.trim()).filter(Boolean).join(' | ');
+      if (!shown) continue; // an empty line
+      const ad = r['activity date'].trim();
+      if (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(ad)) {
+        const activity = COLUMNS.slice(1).some((c) => r[c].trim());
+        if (activity) leftOut.push({ line, reason: 'The activity date is missing or not written as month/day/year.', text: shown });
+        else textLines.push({ line, text: shown });
+        continue;
+      }
+      try {
+        const description = r.description.replace(/\n/g, ' ');
+        const code = r['trans code'].trim().toUpperCase();
+        const row = {
+          line, day: day(ad), code, instrument: r.instrument.trim(), description,
+          qty: quantity(r.quantity), price: money(r.price, 'The price'), amount: money(r.amount),
+          contract: isOptionCode(code) ? parseContract(description) : null,
+        };
+        rows.push(row);
+        const why = partlyUsed(row);
+        if (why) partly.push({ line, reason: why, text: shown, shares: /number of shares/.test(why) });
+      } catch (e) {
+        leftOut.push({ line, reason: e.message + '.', text: shown });
+      }
+    }
+    if (t.cutOff) leftOut.push({ line: t.rows.length ? t.rows[t.rows.length - 1].line : 1, reason: 'The file ends in the middle of a quoted field, so it may be cut short. Everything after that quote was read as one field.', text: '(end of file)' });
+    if (!rows.length) {
+      throw new Error(leftOut.length
+        ? `The columns are right, but none of the ${leftOut.length} rows could be read. The first problem, on line ${leftOut[0].line}: ${leftOut[0].reason} If the file was opened and saved in a spreadsheet, use the original download.`
+        : 'The columns are right, but the file has no activity in it.');
+    }
+    // Newest first in the export, also inside a day. Within a day, opening trades go before closes, so a contract
+    // opened and closed on the same day matches its own lot.
+    rows.reverse();
+    const rank = (x) => (x.code in OPENS ? 0 : 1);
+    rows.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : rank(a) - rank(b)));
+    return { rows, leftOut, partly, textLines };
+  }
+
+  function partlyUsed(r) {
+    if (isOptionCode(r.code)) {
+      if (!r.contract) return 'An option row whose contract could not be read. Its cash is counted under its code only, not under any name.';
+      if (!(r.qty > 0)) return 'An option row without a positive quantity. Its cash is in the name\u2019s total, but it cannot be matched to other rows.';
+      return '';
+    }
+    if (OPT.test(r.description)) return `An option row with a code this page does not know (${r.code || 'blank'}). Its cash is counted under its code only, not under any name.`;
+    if (STOCK.has(r.code)) {
+      if (!r.instrument) return 'A stock row without a name. Its cash is counted under its code only.';
+      if (r.code !== 'CDIV' && !(r.qty > 0)) return 'A stock trade without a positive quantity, so the number of shares may be wrong.';
+      return '';
+    }
+    if (r.instrument && r.qty) return `A row with a quantity and a code this page does not know (${r.code || 'blank'}), for example a split or a transfer. The number of shares left for ${r.instrument} may be wrong.`;
+    return '';
+  }
+
+  // ------------------------------------------------------------------------------------------------ matching lots
+
+  const openQty = (lot) => lot.qty - sum(lot.closes.map((c) => c.qty));
+
+  /* First in, first out, per contract and side. A closing row (or the part of one) that finds no open lot is an
+     orphan: the position was opened before the file starts. */
+  function buildLots(rows) {
+    const lots = [], orphans = [], queues = new Map();
+    const queue = (c, side) => {
+      const k = c.key + '|' + side;
+      if (!queues.has(k)) queues.set(k, []);
+      return queues.get(k);
+    };
+    for (const r of rows) {
+      const c = r.contract;
+      if (!c) continue;
+      if (r.code in OPENS) {
+        const lot = { contract: c, side: OPENS[r.code], opened: r.day, qty: r.qty, openCash: r.amount, closes: [] };
+        lots.push(lot);
+        queue(c, lot.side).push(lot);
+        continue;
+      }
+      // an expiry or assignment row closes whichever side is open, shorts first
+      const [side, how] = CLOSES[r.code] || [queue(c, 'short').length ? 'short' : 'long', ENDS[r.code]];
+      const q = queue(c, side);
+      let left = r.qty, cashLeft = r.amount;
+      while (left > EPS && q.length) {
+        const lot = q[0];
+        const take = Math.min(left, openQty(lot));
+        const share = left ? cashLeft * take / left : 0;
+        lot.closes.push({ day: r.day, how, qty: take, cash: share });
+        left -= take;
+        cashLeft -= share;
+        if (openQty(lot) <= EPS) q.shift();
+      }
+      if (left > EPS) orphans.push({ ...r, qty: left, amount: cashLeft });
+    }
+    // rolled: a short bought back on a day when a short on another contract, same name and same type, was opened
+    const openedOn = new Map();
+    const rollKey = (c, d) => `${c.root}|${c.right}|${d}`;
+    for (const l of lots) {
+      if (l.side !== 'short') continue;
+      const k = rollKey(l.contract, l.opened);
+      if (!openedOn.has(k)) openedOn.set(k, new Set());
+      openedOn.get(k).add(l.contract.key);
+    }
+    for (const l of lots) {
+      if (l.side !== 'short') continue;
+      for (const c of l.closes) {
+        const others = [...(openedOn.get(rollKey(l.contract, c.day)) || [])].filter((k) => k !== l.contract.key);
+        if (c.how === 'bought_back' && others.length) c.how = 'rolled';
+      }
+    }
+    return { lots, orphans };
+  }
+
+  // asof is the last day in the file. A lot open past its expiry with no closing row is assumed to have expired.
+  function lotStatus(lot, asof) {
+    if (openQty(lot) > EPS) {
+      if (asof && lot.contract.expiry < asof) return lot.closes.length ? 'mixed' : 'expired_assumed';
+      return 'open';
+    }
+    const hows = new Set(lot.closes.map((c) => c.how));
+    return hows.size === 1 ? [...hows][0] : 'mixed';
+  }
+
+  // ---------------------------------------------------------------------------------------- the seeded resampling
+
+  // Mersenne Twister, seeded and read the way Python's random.Random(seed).randrange(n) does.
+  function randrange(seed) {
+    const N = 624, mt = new Uint32Array(N);
+    let at = N;
+    mt[0] = 19650218;
+    const mix = (i) => mt[i - 1] ^ (mt[i - 1] >>> 30);
+    for (let i = 1; i < N; i++) mt[i] = Math.imul(1812433253, mix(i)) + i;
+    let i = 1;
+    for (let k = N; k; k--) {
+      mt[i] = (mt[i] ^ Math.imul(mix(i), 1664525)) + seed;
+      if (++i >= N) { mt[0] = mt[N - 1]; i = 1; }
+    }
+    for (let k = N - 1; k; k--) {
+      mt[i] = (mt[i] ^ Math.imul(mix(i), 1566083941)) - i;
+      if (++i >= N) { mt[0] = mt[N - 1]; i = 1; }
+    }
+    mt[0] = 0x80000000;
+    const next = () => {
+      if (at >= N) {
+        for (let k = 0; k < N; k++) {
+          const y = (mt[k] & 0x80000000) | (mt[(k + 1) % N] & 0x7fffffff);
+          mt[k] = mt[(k + 397) % N] ^ (y >>> 1) ^ (y & 1 ? 0x9908b0df : 0);
+        }
+        at = 0;
+      }
+      let y = mt[at++];
+      y ^= y >>> 11;
+      y ^= (y << 7) & 0x9d2c5680;
+      y ^= (y << 15) & 0xefc60000;
+      return (y ^ (y >>> 18)) >>> 0;
+    };
+    return (n) => {
+      const shift = Math.clz32(n);
+      let r;
+      do r = next() >>> shift; while (r >= n);
+      return r;
+    };
+  }
+
+  // 90% percentile interval for the mean: 10,000 resamples, seed 768. Null below two values.
+  function interval(x, lo = 0.05, hi = 0.95) {
+    const n = x.length;
+    if (n < 2) return null;
+    const pick = randrange(SEED), means = new Float64Array(DRAWS), draw = new Float64Array(n);
+    for (let d = 0; d < DRAWS; d++) {
+      for (let j = 0; j < n; j++) draw[j] = x[pick(n)];
+      means[d] = sum(draw) / n;
+    }
+    means.sort();
+    return [means[Math.trunc(lo * DRAWS)], means[Math.trunc(hi * DRAWS) - 1]];
+  }
+
+  // ------------------------------------------------------------------------------------------------------ summary
+
+  function byRoot(rows, orphans, lots) {
+    const out = {}, asof = rows.length ? rows[rows.length - 1].day : null;
+    for (const root of [...new Set(rows.filter((r) => r.contract).map((r) => r.contract.root))].sort()) {
+      const opt = sum(rows.filter((r) => r.contract && r.contract.root === root).map((r) => r.amount));
+      const stockRows = rows.filter((r) => !r.contract && r.instrument === root && STOCK.has(r.code));
+      const stock = sum(stockRows.map((r) => r.amount));
+      const shares = sum(stockRows.filter((r) => r.code !== 'CDIV').map((r) => (r.code === 'BUY' ? r.qty : -r.qty)));
+      const orphan = sum(orphans.filter((r) => r.contract.root === root).map((r) => r.amount));
+      const contracts = sum(lots.filter((l) => l.contract.root === root && lotStatus(l, asof) === 'open').map(openQty));
+      out[root] = {
+        option_cash: round2(opt), stock_cash: round2(stock), shares_end: shares, open_contracts: contracts, combined: round2(opt + stock),
+        orphan_close_cash: round2(orphan), combined_ex_orphans: round2(opt + stock - orphan),
+        realised: Math.abs(shares) < EPS && contracts < EPS,
+      };
+    }
+    return out;
+  }
+
+  const lotCash = (l) => l.openCash + sum(l.closes.map((c) => c.cash));
+
+  // Field names follow audit.py's summary.json, so the two can be compared key by key.
+  function summarise(rows, lots, orphans) {
+    const asof = rows.length ? rows[rows.length - 1].day : null;
+    const shorts = lots.filter((l) => l.side === 'short');
+    const closed = shorts.filter((l) => lotStatus(l, asof) !== 'open');
+    const sized = closed.filter((l) => l.qty > 0);
+    const perContract = sized.map((l) => lotCash(l) / l.qty);
+    const count = (xs) => xs.reduce((o, k) => { o[k] = (o[k] || 0) + 1; return o; }, {});
+    const cash = {};
+    for (const r of rows) {
+      if (r.contract) continue;
+      const k = r.code || '(blank)';
+      cash[k] = cash[k] || { n: 0, amount: 0 };
+      cash[k].n++;
+      cash[k].amount += r.amount;
+    }
+    for (const v of Object.values(cash)) v.amount = round2(v.amount);
+    const dte = shorts.map((l) => daysBetween(l.opened, l.contract.expiry)).sort((a, b) => a - b);
+    const roots = byRoot(rows, orphans, lots);
+    const ci = interval(perContract);
+    const contracts = sum(sized.map((l) => l.qty));
+    const total = (k) => round2(sum(Object.values(roots).map((v) => v[k])));
+    return {
+      first_day: rows.length ? rows[0].day : null,
+      last_day: asof,
+      short_lots: shorts.length,
+      short_contracts: sum(shorts.map((l) => l.qty)),
+      long_lots: lots.length - shorts.length,
+      short_lots_by_root: count(shorts.map((l) => l.contract.root)),
+      short_lots_by_outcome: count(shorts.map((l) => lotStatus(l, asof))),
+      puts: shorts.filter((l) => l.contract.right === 'P').length,
+      calls: shorts.filter((l) => l.contract.right === 'C').length,
+      median_days_to_expiry_at_open: dte.length ? dte[Math.floor(dte.length / 2)] : null,
+      premium_in: sum(shorts.map((l) => l.openCash)),
+      paid_to_close: sum(shorts.flatMap((l) => l.closes.map((c) => c.cash))),
+      option_cash_net_closed: sum(closed.map(lotCash)),
+      n_closed: perContract.length,
+      mean_per_contract_closed: perContract.length ? sum(perContract) / perContract.length : null,
+      contracts_closed: contracts,
+      mean_per_contract_closed_weighted: sized.length ? sum(sized.map(lotCash)) / contracts : null,
+      ci90_mean_per_contract: ci,
+      ci_covers_zero: !!ci && ci[0] <= 0 && 0 <= ci[1],
+      share_closed_nonnegative: perContract.length ? perContract.filter((v) => v >= 0).length / perContract.length : null,
+      cash_rows_by_code: cash,
+      orphan_closes: orphans.map((r) => ({ day: r.day, code: r.code, contract: r.contract.label, qty: r.qty, cash: round2(r.amount) })),
+      option_rows_without_quantity: rows.filter((r) => r.contract && r.qty <= EPS)
+        .map((r) => ({ day: r.day, code: r.code, contract: r.contract.label, cash: round2(r.amount) })),
+      by_root: roots,
+      by_root_total: Object.fromEntries(['option_cash', 'stock_cash', 'combined', 'orphan_close_cash', 'combined_ex_orphans'].map((k) => [k, total(k)])),
+      by_root_all_realised: Object.values(roots).every((v) => v.realised),
+    };
+  }
+
+  // -------------------------------------------------------------------- the comparison with holding (needs prices)
+
+  // date,root,close with dates as YYYY-MM-DD. Returns {root: Map(day -> close)}.
+  function readPrices(text) {
+    const t = table(text, ['date', 'root', 'close']);
+    if (t.missing.length) throw new Error('A price file needs a first line with the columns date, root and close. Missing: ' + t.missing.join(', ') + '.');
+    const out = Object.create(null);
+    for (const { line, cells, r } of t.rows) {
+      if (!cells.some((c) => c.trim())) continue;
+      const root = r.root.trim(), d = r.date.trim();
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+      let close = NaN;
+      try { if (m) { day(`${m[2]}/${m[3]}/${m[1]}`); close = decimal(r.close, 'The close'); } } catch (e) { close = NaN; }
+      if (!root || !(close > 0)) throw new Error(`Line ${line} of the price file could not be read. It needs a date like 2025-01-31, a name and a price above zero.`);
+      if (!(root in out)) out[root] = new Map();
+      out[root].set(d, close);
+    }
+    if (!Object.keys(out).length) throw new Error('The price file has no prices in it.');
+    return out;
+  }
+
+  const weekday = (d) => new Date(d + 'T00:00:00Z').getUTCDay() % 6 !== 0;
+
+  /* The days `root` has a close, up to the last row, and an error when they stop before the activity does. Weekend
+     rows, and cash rows up to 5 days after the last close (a holiday), count on the last close's day. */
+  function priceDays(rows, prices, root) {
+    const first = rows[0].day, end = rows[rows.length - 1].day;
+    const days = [...(prices[root] || new Map()).keys()].sort().filter((d) => first <= d && d <= end);
+    if (!days.length) return { days, error: `no prices for ${root} inside the activity dates` };
+    const last = days[days.length - 1];
+    const traded = rows.some((r) => r.day > last && (r.contract || r.code === 'BUY' || r.code === 'SELL') && weekday(r.day));
+    return { days, error: daysBetween(last, end) > 5 || traded ? `prices for ${root} end on ${last}, before the activity does (${end})` : null };
+  }
+
+  // Contracts of the lot open after day t. What an assumed expiry closes is gone from the expiry day on.
+  function held(lot, t, end) {
+    if (lot.opened > t) return 0;
+    const left = lot.qty - sum(lot.closes.filter((c) => c.day <= t).map((c) => c.qty));
+    return lot.contract.expiry <= t && lot.contract.expiry < end ? left - openQty(lot) : left;
+  }
+
+  /* Intrinsic value of the options open after day d, sold ones negative: what exercising would be worth, not a quote.
+     NaN when a name has no close that day. */
+  function intrinsic(lots, prices, d, end) {
+    let v = 0;
+    for (const lot of lots) {
+      const q = held(lot, d, end);
+      if (q <= EPS) continue;
+      const c = lot.contract, diff = ((prices[c.root] && prices[c.root].get(d)) ?? NaN) - c.strike;
+      const worth = c.right === 'C' ? diff : -diff;
+      v += (lot.side === 'short' ? -1 : 1) * (worth <= 0 ? 0 : worth) * 100 * q;
+    }
+    return v;
+  }
+
+  /* Options past their expiry with no closing row, against the close at expiry. In the money, one was probably assigned
+     or exercised, so its cash is no result; without a close nobody can tell: both are problems. The rest are listed as
+     assumed worthless. The expiry day has no close at a weekend or holiday (a weekday on which no name in the price
+     file has one): then the last close up to 5 days before it is used, and the answer says so. */
+  function checkAssumed(lots, prices, end) {
+    const problems = [], listed = [];
+    for (const lot of lots) {
+      const c = lot.contract;
+      if (openQty(lot) <= EPS || c.expiry >= end) continue;
+      const closes = prices[c.root] || new Map();
+      let on = c.expiry;
+      if (!closes.has(on)) {
+        const marketOpen = weekday(on) && Object.values(prices).some((p) => p.has(on));
+        const before = marketOpen ? [] : [...closes.keys()].filter((d) => d < on && daysBetween(d, on) <= 5).sort();
+        if (!before.length) {
+          problems.push(`${c.label} expired with no closing row, and there is no ${c.root} close for ${on} to check it against`);
+          continue;
+        }
+        on = before[before.length - 1];
+      }
+      const close = closes.get(on);
+      if ((c.right === 'C' ? close - c.strike : c.strike - close) > EPS) {
+        problems.push(`${c.label} expired with no closing row, and the close of ${Number(close.toPrecision(6))} on ${on}${on === c.expiry ? '' : ', the last one before the expiry,'} shows it in the money`);
+      } else {
+        listed.push({ contract: c.label, side: lot.side, qty: openQty(lot), close, close_day: on,
+          note: on === c.expiry ? '' : 'no close on the expiry day (weekend or holiday): the last one before it is used' });
+      }
+    }
+    return { problems: [...new Set(problems)], listed };
+  }
+
+  /* audit.py's marked_line for the whole account: cash, shares at each close, and open options at intrinsic value (on
+     the last day at the prices typed for them); monthly returns weighted by when money moved in or out (Modified Dietz); holding `hold` over the same days.
+     The account starts at zero before the first row, so premium received on the first day is a gain. A month without
+     an account return is left out of both totals.
+     marks: contract key -> price per share, for options still open. */
+  function markedLine(rows, lots, prices, hold, marks) {
+    const hp = prices[hold] || new Map();
+    const last = rows[rows.length - 1].day;
+    const { days, error } = priceDays(rows, prices, hold);
+    if (error) return { error };
+    const shares = new Map(), ext = new Map(), path = [];
+    let cash = 0, i = 0;
+    for (const d of days) {
+      for (; i < rows.length && (rows[i].day <= d || d === days[days.length - 1]); i++) {
+        const r = rows[i];
+        cash += r.amount;
+        if (EXTERNAL.has(r.code)) ext.set(d, (ext.get(d) || 0) + r.amount);
+        if (!r.contract && (r.code === 'BUY' || r.code === 'SELL') && r.instrument) {
+          shares.set(r.instrument, (shares.get(r.instrument) || 0) + (r.code === 'BUY' ? r.qty : -r.qty));
+        }
+      }
+      const owned = [...shares].filter(([, q]) => Math.abs(q) > EPS);
+      const value = cash + sum(owned.map(([root, q]) => q * ((prices[root] && prices[root].get(d)) ?? NaN)));
+      path.push([d, d === days[days.length - 1] ? value : value + intrinsic(lots, prices, d, last)]);
+    }
+    let endAdj = 0;
+    for (const lot of lots) {
+      if (openQty(lot) > EPS && lot.contract.expiry >= last) {
+        const mark = marks[lot.contract.key];
+        if (mark === undefined) return { error: 'open option without an end mark: ' + lot.contract.label };
+        endAdj += (lot.side === 'short' ? -1 : 1) * mark * 100 * openQty(lot);
+      }
+    }
+    path[path.length - 1][1] += endAdj;
+    const { problems, listed } = checkAssumed(lots, prices, last);
+    const gain = path[path.length - 1][1] - sum([...ext.values()]);
+    const months = new Map();
+    for (const [d, v] of path) {
+      const k = d.slice(0, 7);
+      if (!months.has(k)) months.set(k, []);
+      months.get(k).push([d, v]);
+    }
+    const monthly = [];
+    let prevV = null, prevH = null;
+    for (const k of [...months.keys()].sort()) {
+      const pts = months.get(k), n = pts.length, [endDay, endV] = pts[n - 1];
+      const startV = prevV !== null ? prevV : 0;
+      const flows = pts.map(([d], j) => [j, ext.get(d) || 0]).filter(([, f]) => f);
+      const denom = startV + sum(flows.map(([j, f]) => f * (1 - j / n)));
+      const account = denom > 0 && !problems.length ? (endV - startV - sum(flows.map(([, f]) => f))) / denom : NaN;
+      const hEnd = hp.get(endDay), hStart = prevH !== null ? prevH : hp.get(pts[0][0]);
+      monthly.push({ month: k, account, hold: problems.length ? null : hEnd / hStart - 1 });
+      prevV = endV;
+      prevH = hEnd;
+    }
+    const counted = monthly.filter((m) => !Number.isNaN(m.account));
+    const excess = counted.map((m) => m.account - m.hold);
+    const ci = interval(excess);
+    const compound = (xs) => (xs.length ? xs.reduce((p, x) => p * (1 + x), 1) - 1 : null);
+    return {
+      months: monthly.length, months_counted: counted.length,
+      months_left_out: monthly.filter((m) => Number.isNaN(m.account)).map((m) => m.month),
+      pnl_dollars: Number.isNaN(gain) ? null : gain, no_percentage_because: problems, assumed_worthless: listed,
+      account_total_mwr: compound(counted.map((m) => m.account)), hold_total: compound(counted.map((m) => m.hold)),
+      mean_monthly_excess_vs_hold: excess.length ? sum(excess) / excess.length : null,
+      ci90_mean_monthly_excess: ci, ci_covers_zero: ci ? ci[0] <= 0 && 0 <= ci[1] : null,
+      open_options_marked_at_end: endAdj, monthly, firstDay: days[0], lastDay: days[days.length - 1],
+    };
+  }
+
+  /* Everything that would make the comparison wrong rather than merely rough. audit.py leaves these to the person
+     running it; a page that strangers use has to say no. Returns a list of plain reasons; empty means go ahead. */
+  function comparisonBlockers(rows, lots, prices, hold, marks) {
+    const out = [];
+    const first = rows[0].day, last = rows[rows.length - 1].day;
+    if (!rows.some((r) => r.day === first && EXTERNAL.has(r.code) && r.amount > 0)) {
+      out.push('The file does not start with a deposit, so it does not go back to the day the account was opened. The money already in the account is unknown.');
+    }
+    const { days, error } = priceDays(rows, prices, hold);
+    if (!days.length) return [...out, `The price file has no price for ${hold} between ${first} and ${last}.`];
+    if (daysBetween(first, days[0]) > 5) out.push(`Prices for ${hold} start on ${days[0]}, but the activity starts on ${first}.`);
+    if (error) out.push(error[0].toUpperCase() + error.slice(1) + '.');
+    for (let k = 1; k < days.length; k++) {
+      if (daysBetween(days[k - 1], days[k]) > 7) { out.push(`Prices for ${hold} have a gap between ${days[k - 1]} and ${days[k]}.`); break; }
+    }
+    out.push(...checkAssumed(lots, prices, last).problems.map((p) => p + '. The comparison would count its cash as profit.'));
+    const shares = new Map(), told = new Set();
+    let i = 0;
+    for (const d of days) {
+      for (; i < rows.length && (rows[i].day <= d || d === days[days.length - 1]); i++) {
+        const r = rows[i];
+        if (r.contract || !r.instrument || (r.code !== 'BUY' && r.code !== 'SELL')) continue;
+        shares.set(r.instrument, (shares.get(r.instrument) || 0) + (r.code === 'BUY' ? r.qty : -r.qty));
+      }
+      for (const [root, q] of shares) {
+        if (told.has(root)) continue;
+        if (q < -EPS) { told.add(root); out.push(`More ${root} shares were sold than the file shows being bought (by ${d}).`);
+        } else if (q > EPS && !(prices[root] && prices[root].has(d))) { told.add(root); out.push(`${root} shares were held on ${d}, and the price file has no ${root} price for that day.`); }
+      }
+      for (const lot of lots) {
+        const { root } = lot.contract;
+        if (told.has(root) || held(lot, d, last) <= EPS || (prices[root] && prices[root].has(d))) continue;
+        told.add(root);
+        out.push(`A ${root} option was open on ${d}, and the price file has no ${root} price for that day to value it with.`);
+      }
+    }
+    for (const c of openContracts(lots, last)) {
+      if (marks[c.contract.key] === undefined) out.push(`${c.contract.label} is still open and has no price. Type one in the section above.`);
+    }
+    return out;
+  }
+
+  // Options still open on the file's last day, one entry per contract and side.
+  function openContracts(lots, asof) {
+    const m = new Map();
+    for (const l of lots) {
+      if (lotStatus(l, asof) !== 'open') continue;
+      const k = l.contract.key + '|' + l.side;
+      if (!m.has(k)) m.set(k, { contract: l.contract, side: l.side, qty: 0 });
+      m.get(k).qty += openQty(l);
+    }
+    return [...m.values()];
+  }
+
+  // Lots (or parts of lots) past their expiry with no closing row: assumed worthless, which the file does not prove.
+  function assumedExpiries(lots, asof) {
+    return lots.filter((l) => openQty(l) > EPS && l.contract.expiry < asof).map((l) => ({ lot: l, qty: openQty(l) }));
+  }
+
+  /* How one stock's total comes about. Not in audit.py. The parts add up to by_root's option and stock cash:
+     options   option trades opened in the file, by side and type
+     orphan    cash from closing options opened before the file starts
+     other     option rows that could not be matched because they have no quantity
+     bought, sold, dividends   the share rows, related to the options or not
+     longs     each option bought, with the stock price at expiry that pays back its cost (100 shares a contract) */
+  function breakdown(a, root) {
+    const mine = a.rows.filter((r) => (r.contract ? r.contract.root === root : r.instrument === root && STOCK.has(r.code)));
+    const lots = a.lots.filter((l) => l.contract.root === root);
+    const options = [['short', 'P'], ['short', 'C'], ['long', 'P'], ['long', 'C']].map(([side, right]) => {
+      const xs = lots.filter((l) => l.side === side && l.contract.right === right);
+      return { side, right, trades: xs.length, contracts: sum(xs.map((l) => l.qty)), cash: sum(xs.map(lotCash)) };
+    }).filter((g) => g.trades);
+    const orphan = sum(a.orphans.filter((r) => r.contract.root === root).map((r) => r.amount));
+    const all = sum(mine.filter((r) => r.contract).map((r) => r.amount));
+    const other = round2(all - sum(options.map((g) => g.cash)) - orphan);
+    const shares = (code) => {
+      const xs = mine.filter((r) => !r.contract && r.code === code);
+      return { rows: xs.length, qty: sum(xs.map((r) => r.qty)), cash: sum(xs.map((r) => r.amount)) };
+    };
+    const longs = lots.filter((l) => l.side === 'long' && l.qty > 0).map((l) => {
+      const paid = -l.openCash / (100 * l.qty);
+      return { lot: l, breakEven: l.contract.strike + (l.contract.right === 'C' ? paid : -paid) };
+    });
+    return { rows: mine, options, orphan, other, bought: shares('BUY'), sold: shares('SELL'), dividends: shares('CDIV'), longs };
+  }
+
+  function run(text) {
+    const read = readActivity(text);
+    const { lots, orphans } = buildLots(read.rows);
+    const summary = summarise(read.rows, lots, orphans);
+    return {
+      ...read, lots, orphans, summary,
+      open: openContracts(lots, summary.last_day), assumed: assumedExpiries(lots, summary.last_day),
+    };
+  }
+
+  return {
+    run, readActivity, buildLots, lotStatus, lotCash, openQty, summarise, readPrices, markedLine, comparisonBlockers,
+    openContracts, assumedExpiries, breakdown, parseCsv, parseContract, money, quantity, day, daysBetween, decimal, interval, sum, round2,
+    EXTERNAL,
+  };
+})();
+if (typeof module !== 'undefined') module.exports = Audit;
+
+/* The made-up file behind the "Try it" button. */
+const SAMPLE = [
+ "Activity Date,Process Date,Settle Date,Instrument,Description,Trans Code,Quantity,Price,Amount",
+ "\"5/30/2025\",\"5/30/2025\",\"5/30/2025\",\"\",\"Interest Payment\",\"INT\",\"\",\"\",\"$3.18\"",
+ "\"5/5/2025\",\"5/5/2025\",\"5/6/2025\",\"XMOSS\",\"XMOSS 6/20/2025 Put $14.00\",\"STO\",\"2\",\"$0.60\",\"$119.90\"",
+ "\"5/2/2025\",\"5/2/2025\",\"5/2/2025\",\"XBOLT\",\"Option Expiration for XBOLT 5/2/2025 Call $78.00\",\"OEXP\",\"1S\",\"\",\"\"",
+ "\"4/28/2025\",\"4/28/2025\",\"4/29/2025\",\"XBOLT\",\"XBOLT 5/16/2025 Put $70.00\",\"STC\",\"1\",\"$0.40\",\"$39.95\"",
+ "\"4/22/2025\",\"4/22/2025\",\"4/23/2025\",\"XMOSS\",\"XMOSS 5/16/2025 Put $13.00\",\"STO\",\"1\",\"$0.20\",\"#REF!\"",
+ "\"4/17/2025\",\"4/17/2025\",\"4/17/2025\",\"XMOSS\",\"Option Expiration for XMOSS 4/17/2025 Put $15.00\",\"OEXP\",\"2S\",\"\",\"\"",
+ "\"4/14/2025\",\"4/14/2025\",\"4/15/2025\",\"XBOLT\",\"XBOLT 5/16/2025 Put $70.00\",\"BTO\",\"1\",\"$0.90\",\"($90.05)\"",
+ "\"4/7/2025\",\"4/7/2025\",\"4/8/2025\",\"XBOLT\",\"XBOLT 5/2/2025 Call $78.00\",\"STO\",\"1\",\"$1.25\",\"$124.95\"",
+ "\"4/2/2025\",\"4/2/2025\",\"4/3/2025\",\"XMOSS\",\"XMOSS 4/17/2025 Put $15.00\",\"BTC\",\"1\",\"$0.20\",\"($20.05)\"",
+ "\"4/1/2025\",\"4/1/2025\",\"4/2/2025\",\"XKITE\",\"XKITE 4/4/2025 Put $30.00\",\"BTC\",\"1\",\"$0.10\",\"($10.05)\"",
+ "\"4/1/2025\",\"4/1/2025\",\"4/2/2025\",\"XKITE\",\"XKITE 4/4/2025 Put $30.00\",\"STO\",\"1\",\"$0.35\",\"$34.95\"",
+ "\"4/1/2025\",\"4/1/2025\",\"4/1/2025\",\"\",\"Subscription Fee\",\"GOLD\",\"\",\"\",\"($5.00)\"",
+ "\"3/28/2025\",\"3/28/2025\",\"3/31/2025\",\"XFERN\",\"Fern Example Co",
+ "CUSIP: 000000000\",\"Sell\",\"100\",\"$44.00\",\"$4,400.00\"",
+ "\"3/28/2025\",\"3/28/2025\",\"3/28/2025\",\"XFERN\",\"XFERN 3/28/2025 Call $44.00\",\"OASGN\",\"1\",\"\",\"\"",
+ "\"3/21/2025\",\"3/21/2025\",\"3/21/2025\",\"XBOLT\",\"Option Expiration for XBOLT 3/21/2025 Call $82.00\",\"OEXP\",\"1S\",\"\",\"\"",
+ "\"3/17/2025\",\"3/17/2025\",\"3/18/2025\",\"XMOSS\",\"XMOSS 4/17/2025 Put $15.00\",\"STO\",\"3\",\"$0.50\",\"$149.85\"",
+ "\"3/14/2025\",\"3/14/2025\",\"3/14/2025\",\"XFERN\",\"Cash Div: R/D 2025-03-01 P/D 2025-03-14 - 100 shares at 0.12\",\"CDIV\",\"\",\"\",\"$12.00\"",
+ "\"3/10/2025\",\"3/10/2025\",\"3/11/2025\",\"XKITE\",\"XKITE 3/21/2025 Put $31.00\",\"STO\",\"1\",\"$0.40\",\"$39.95\"",
+ "\"3/7/2025\",\"3/7/2025\",\"3/7/2025\",\"XKITE\",\"Option Expiration for XKITE 3/7/2025 Put $29.00\",\"OEXP\",\"2S\",\"\",\"\"",
+ "\"3/7/2025\",\"3/7/2025\",\"3/10/2025\",\"XFERN\",\"XFERN 3/28/2025 Call $44.00\",\"STO\",\"1\",\"$0.80\",\"$79.95\"",
+ "\"3/3/2025\",\"3/3/2025\",\"3/4/2025\",\"XBOLT\",\"XBOLT 3/21/2025 Call $82.00\",\"STO\",\"1\",\"$1.10\",\"$109.95\"",
+ "\"2/28/2025\",\"2/28/2025\",\"2/28/2025\",\"XFERN\",\"Option Expiration for XFERN 2/28/2025 Call $50.00\",\"OEXP\",\"1S\",\"\",\"\"",
+ "\"2/28/2025\",\"2/28/2025\",\"2/28/2025\",\"\",\"Interest Payment\",\"INT\",\"\",\"\",\"$4.12\"",
+ "\"2/21/2025\",\"2/21/2025\",\"2/24/2025\",\"XBOLT\",\"Bolt Example Inc",
+ "CUSIP: 000000000\",\"Buy\",\"100\",\"$80.00\",\"($8,000.00)\"",
+ "\"2/21/2025\",\"2/21/2025\",\"2/21/2025\",\"XBOLT\",\"XBOLT 2/21/2025 Put $80.00\",\"OASGN\",\"1\",\"\",\"\"",
+ "\"2/7/2025\",\"2/7/2025\",\"2/10/2025\",\"XFERN\",\"XFERN 2/28/2025 Call $50.00\",\"STO\",\"1\",\"$0.90\",\"$89.95\"",
+ "\"2/6/2025\",\"2/6/2025\",\"2/7/2025\",\"XKITE\",\"XKITE 3/7/2025 Put $29.00\",\"STO\",\"2\",\"$1.30\",\"$259.90\"",
+ "\"2/6/2025\",\"2/6/2025\",\"2/7/2025\",\"XKITE\",\"XKITE 2/7/2025 Put $30.00\",\"BTC\",\"2\",\"$0.95\",\"($190.10)\"",
+ "\"2/3/2025\",\"2/3/2025\",\"2/4/2025\",\"XBOLT\",\"XBOLT 2/21/2025 Put $80.00\",\"STO\",\"1\",\"$2.10\",\"$209.95\"",
+ "\"1/31/2025\",\"1/31/2025\",\"2/3/2025\",\"XFERN\",\"Fern Example Co",
+ "CUSIP: 000000000\",\"Buy\",\"100\",\"$50.00\",\"($5,000.00)\"",
+ "\"1/31/2025\",\"1/31/2025\",\"1/31/2025\",\"XFERN\",\"XFERN 1/31/2025 Put $50.00\",\"OASGN\",\"1\",\"\",\"\"",
+ "\"1/15/2025\",\"1/15/2025\",\"1/16/2025\",\"XPINE\",\"XPINE 1/17/2025 Call $25.00\",\"STC\",\"1\",\"$3.00\",\"$299.95\"",
+ "\"1/13/2025\",\"1/13/2025\",\"1/14/2025\",\"XKITE\",\"XKITE 2/7/2025 Put $30.00\",\"STO\",\"2\",\"$0.55\",\"$109.90\"",
+ "\"1/10/2025\",\"1/10/2025\",\"1/13/2025\",\"XFERN\",\"XFERN 1/31/2025 Put $50.00\",\"STO\",\"1\",\"$1.20\",\"$119.95\"",
+ "\"1/3/2025\",\"1/3/2025\",\"1/3/2025\",\"\",\"ACH Deposit\",\"ACH\",\"\",\"\",\"$15,000.00\"",
+ "",
+ "\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"Made-up data for this page. The names, prices and trades are invented.\"",
+ ""
+].join('\n');
+
+/* The display. Reads a chosen file with the File API, hands the text to Audit, and draws the answer.
+   Text from the file reaches the page only as text nodes, never as markup. */
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const out = $('results');
+  const MAX_BYTES = 50 * 1024 * 1024;
+  const ENDED = {
+    expired: 'Expired worthless',
+    expired_assumed: 'Past expiry with no closing row (assumed worthless)',
+    bought_back: 'Bought back',
+    rolled: 'Rolled into another contract',
+    assigned: 'Assigned',
+    exercised: 'Exercised',
+    sold: 'Sold',
+    mixed: 'Closed in more than one way',
+    open: 'Still open',
+  };
+  // The only code here that touches the address. It can name a view of this file ("#result", "#stock-3") and nothing else.
+  function go(view, replace) {
+    if (!/^([a-z]+|stock-\d+)$/.test(view)) return;
+    if (replace) location.replace('#' + view); else location.hash = '#' + view;
+  }
+  let state = null; // the current file's answer; replaced or dropped, never stored
+
+  // ---------------------------------------------------------------------------------------------- small helpers
+
+  // Strings become text nodes. Attributes are only ever set by name from this file's own code.
+  function el(tag, attrs, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v !== false && v != null) node.setAttribute(k, v === true ? '' : v);
+    for (const kid of kids.flat()) if (kid != null && kid !== false) node.append(kid);
+    return node;
+  }
+  const usdFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const usd = (v) => {
+    const r = Audit.round2(v);
+    return (r < 0 ? '\u2212' : '') + usdFormat.format(Math.abs(r));
+  };
+  // Fractional shares leave rounding dust behind (0.1 + 0.2 - 0.3); it must not print as "\u22120".
+  const count = (v) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 }).format(Math.abs(v) < 5e-7 ? 0 : v).replace('-', '\u2212');
+  const pct = (v) => (v < 0 ? '\u2212' : '+') + (Math.abs(v) * 100).toFixed(1) + '%';
+  const many = (n, one, more) => `${count(n)} ${n === 1 ? one : more || one + 's'}`;
+  // Red means a finished loss. Money that went out, or a total that is not final, stays in the text color.
+  const cash = (v, label, final) => el('td', { class: 'n' + (final && Audit.round2(v) < 0 ? ' neg' : ''), 'data-label': label, role: 'cell' }, el('span', null, usd(v)));
+  const num = (v, label) => el('td', { class: 'n', 'data-label': label, role: 'cell' }, el('span', null, v));
+  const contractName = (c) => `${c.root} ${c.right === 'P' ? 'put' : 'call'}, strike $${count(c.strike)}, expires ${c.expiry}`;
+  // Roles are spelled out because the phone layout changes the display type, which would otherwise drop them.
+  function grid(caption, heads, rows, foot, cls) {
+    const head = el('tr', { role: 'row' }, heads.map(([h, right]) => el('th', { scope: 'col', role: 'columnheader', class: right && 'n' }, h)));
+    return el('div', { class: cls ? null : 'scroll', tabindex: cls ? null : '0', role: cls ? null : 'region', 'aria-label': cls ? null : caption },
+      el('table', { role: 'table', class: cls }, el('caption', null, caption), el('thead', { role: 'rowgroup' }, head),
+        el('tbody', { role: 'rowgroup' }, rows), foot && el('tfoot', { role: 'rowgroup' }, foot)));
+  }
+  const title = (text) => el('h1', { tabindex: '-1' }, text);
+  const stocks = (xs) => many(xs.length, 'stock');
+  // A sum written out: one line per part, a rule, then the total. [what, note, value, 'sum' for a total]
+  function ledger(caption, rows, final) {
+    return grid(caption, [['What'], ['Cash', 1]], rows.filter(Boolean).map(([what, note, v, sum]) => el('tr', { role: 'row', class: sum },
+      el('th', { scope: 'row', role: 'rowheader' }, what, note && el('span', { class: 'why' }, note)), cash(v, null, final && sum !== undefined))), null, 'ledger');
+  }
+
+  // --------------------------------------------------------------------------------------------- reading a file
+
+  function fail(message) {
+    clear();
+    $('error').textContent = message;
+    $('error').hidden = false;
+  }
+
+  function clear() {
+    state = null;
+    out.replaceChildren();
+    $('error').hidden = true;
+    $('error').textContent = '';
+    $('status').textContent = '';
+    $('loaded').hidden = true;
+  }
+
+  async function decode(file) {
+    if (file.size > MAX_BYTES) throw new Error('This file is larger than 50 MB, which is far more than an activity file. Choose the account activity CSV.');
+    const bytes = await file.arrayBuffer();
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch (e) {
+      throw new Error('This file is not plain UTF-8 text, so it is not the CSV as downloaded. If it was opened and saved in a spreadsheet, use the original download.');
+    }
+  }
+
+  async function open(file) {
+    clear();
+    $('status').textContent = 'Reading the file\u2026';
+    try {
+      show(await decode(file), file.name);
+    } catch (e) {
+      fail(e.message);
+    }
+  }
+
+  function show(text, name) {
+    const a = Audit.run(text);
+    state = { a, name, list: names(a), prices: null, typed: {}, marks: {}, compare: null, place: null };
+    $('status').textContent = `Read ${many(a.rows.length, 'row')} from ${name || 'the made-up data'}, ${a.summary.first_day} to ${a.summary.last_day}.`;
+    $('loaded').hidden = false;
+    go('result');
+  }
+
+  // ------------------------------------------------------------------------------------------------ the answer
+
+  function names(a) {
+    return Object.entries(a.summary.by_root).map(([root, v]) => {
+      const open = a.open.filter((o) => o.contract.root === root);
+      const contracts = Audit.sum(open.map((o) => o.qty));
+      const short = v.shares_end < -1e-9;
+      const orphan = a.orphans.some((o) => o.contract.root === root); // opened before the file: the other half is unknown
+      const shares = Math.abs(v.shares_end) > 1e-9;
+      const assumed = a.assumed.filter((x) => x.lot.contract.root === root).length;
+      return { root, ...v, open, contracts, short, orphan, shares, assumed, left: !v.realised, finished: v.realised && !orphan };
+    }).sort((x, y) => y.finished - x.finished); // the order of the list on the result page, for Previous and Next
+  }
+
+  // Shown on every page that carries totals, before the first number after the title.
+  function notice(a) {
+    const n = a.leftOut.length + a.partly.length;
+    return n > 0 && el('p', { class: 'warn' }, `${many(n, 'row')} in this file could not be fully used, so these totals may be incomplete. `, el('a', { href: '#file' }, 'See which.'));
+  }
+
+  // Which file this is, on every page drawn from it. Made-up data must never pass for the visitor's own.
+  function strip() {
+    const { a, name } = state;
+    const again = el('button', { type: 'button' }, name ? 'Clear and choose another' : 'Use your own file');
+    again.addEventListener('click', () => { $('file').value = ''; clear(); go('start'); });
+    return el('div', { class: 'strip' }, el('p', null, el('b', null, name || 'Made-up data'), ` ${many(a.rows.length, 'row')}, `, el('span', { class: 'day' }, `${a.summary.first_day} to ${a.summary.last_day}`)), again);
+  }
+
+  const lostOrMade = (v, on) => (v === 0 ? `You broke even ${on}.` : `You ${v < 0 ? 'lost' : 'made'} ${usd(Math.abs(v))} ${on}.`);
+
+  // Why a total is not final. Short in the list, in full on the stock's own page.
+  function why(n, full) {
+    const w = [];
+    if (n.short) w.push(full ? 'More shares were sold than this file shows being bought. The earlier buys are probably missing.' : 'Earlier share buys are missing from the file.');
+    else if (n.shares) w.push(`You still hold ${many(n.shares_end, 'share')}.`);
+    if (n.open.length) w.push(`${many(n.contracts, 'option contract')} still open.`);
+    if (n.orphan) w.push(full ? `Some of its options were opened before this file starts, so what you first paid or received for them is missing. ${usd(n.orphan_close_cash)} of the total comes from closing them. Without that it would be ${usd(n.combined_ex_orphans)}.` : 'Some of its options were opened before the file starts.');
+    return w;
+  }
+
+  // Only fully closed stocks get the words "made" and "lost". Cash from a stock with anything left open is never called a result.
+  function resultPage() {
+    const { a, list } = state;
+    if (!list.length) {
+      return [title('No option trades found'), notice(a),
+        el('p', { class: 'lead' }, `The file was read (${many(a.rows.length, 'row')}), but none of the rows it could use is an option trade, so there is nothing to add up here.`), more(a, list)];
+    }
+    const done = list.filter((n) => n.finished), not = list.filter((n) => !n.finished);
+    const add = (xs, key) => Audit.round2(Audit.sum(xs.map((n) => n[key])));
+    const kids = [];
+    const some = (xs) => (xs.length > 7 ? `${xs.slice(0, 6).map((n) => n.root).join(', ')} and ${xs.length - 6} more` : xs.map((n) => n.root).join(', '));
+    const parts = {
+      options: 'What you received for options, minus what you paid for them.',
+      shares: 'What you received from selling shares of the same stock, plus dividends, minus what you paid for the shares. Every trade in those shares counts, also ones that had nothing to do with the options.',
+    };
+
+    if (done.length) {
+      kids.push(title(lostOrMade(add(done, 'combined'), done.length === 1 ? `on ${done[0].root}, the one stock you have fully closed` : `on the ${stocks(done).replace(' ', '\u00a0')} you have fully closed`)));
+      if (not.length) kids.push(el('p', { class: 'lead' }, `Not counted here: ${some(not)}. ${not.length === 1 ? 'It is' : 'They are'} not final yet.`));
+      kids.push(notice(a), ledger('How that adds up', [['Options', parts.options, add(done, 'option_cash'), 'part'], ['Shares', parts.shares, add(done, 'stock_cash'), 'part'], ['Together', null, add(done, 'combined'), 'sum']], true));
+    } else {
+      kids.push(title('There is no final result yet.'), el('p', { class: 'lead' }, 'None of the stocks you traded options on is fully closed in this file. Below is the money in and out so far.'), notice(a),
+        el('dl', { class: 'key' }, el('dt', null, 'Options'), el('dd', null, parts.options), el('dt', null, 'Shares'), el('dd', null, parts.shares)));
+    }
+
+    const row = (n, label, reasons) => {
+      const link = el('a', { href: '#stock-' + (list.indexOf(n) + 1) }, n.root);
+      const tr = el('tr', { role: 'row', class: 'go' }, el('th', { scope: 'row', role: 'rowheader' }, link, n.assumed > 0 && el('span', { class: 'why' }, `${many(n.assumed, 'trade')} assumed to have expired worthless.`)),
+        cash(n.option_cash, 'Options', n.finished), cash(n.stock_cash, 'Shares', n.finished), cash(n.combined, label, n.finished),
+        reasons && el('td', { role: 'cell', class: 'reason' }, reasons.map((t) => el('span', null, t))));
+      tr.addEventListener('click', (e) => { // the whole row works, unless text is being selected
+        if (e.target.closest('a') || String(getSelection())) return;
+        state.place = { href: link.getAttribute('href'), y: window.scrollY };
+        go('stock-' + (list.indexOf(n) + 1));
+      });
+      return tr;
+    };
+    kids.push(el('section', { class: 'stocks', 'aria-labelledby': 'h-stocks' }, el('h2', { id: 'h-stocks' }, 'Stock by stock'),
+      el('p', null, 'Choose a stock to see how its numbers add up, trade by trade.'),
+      done.length > 0 && [el('h3', null, 'Fully closed: these totals are final'),
+        grid('You hold no shares and no options in these any more.', [['Stock'], ['Options', 1], ['Shares', 1], ['Together', 1]], done.map((n) => row(n, 'Together')), null, 'stock-list')],
+      not.length > 0 && [el('h3', null, 'Not final: cash so far'),
+        grid('This is money in and out up to now. It is not a profit or a loss.', [['Stock'], ['Options', 1], ['Shares', 1], ['Together, so far', 1], ['Why it is not final']], not.map((n) => row(n, 'Together, so far', why(n))), null, 'stock-list open')],
+      list.some((n) => n.left) && el('div', { class: 'next' }, el('p', null, 'The page cannot look up prices. Type today\u2019s price for what is still open and it will finish the sum.'),
+        el('a', { class: 'button' + (done.length ? '' : ' first'), href: '#prices' }, 'Put today\u2019s prices in'))));
+    kids.push(more(a, list));
+    return kids;
+  }
+
+  // What most people do not need for the answer, each one page away, with what it says about this file.
+  function more(a, list) {
+    const notes = [];
+    if (a.leftOut.length) notes.push(`${many(a.leftOut.length, 'row')} could not be read.`);
+    if (a.partly.length) notes.push(`${many(a.partly.length, 'row')} only partly used.`);
+    if (a.orphans.length) notes.push(`${many(a.orphans.length, 'closing trade')} with no opening trade.`);
+    if (a.assumed.length) notes.push(`${many(a.assumed.length, 'trade')} assumed to have expired worthless.`);
+    const item = (href, name, text) => el('li', null, el('a', { href }, name), el('p', null, text));
+    return el('section', { class: 'more', 'aria-labelledby': 'h-more' }, el('h2', { id: 'h-more' }, 'More about this file'), el('ul', null,
+      list.length > 0 && item('#options', 'How the options ended', `${many(a.lots.length, 'option trade')}: expired, assigned, bought back or still open, and the average per contract.`),
+      list.length > 0 && item('#compare', 'Compared with simply holding the stock', 'Needs a file of daily prices, which you supply.'),
+      item('#file', 'What was in your file', notes.length ? notes.join(' ') : `All ${many(a.rows.length, 'activity row')} could be read.`)));
+  }
+
+  // ------------------------------------------------------------------------------------------------- one stock
+
+  function stockPage(i) {
+    const { a, list } = state, n = list[i], b = Audit.breakdown(a, n.root), asof = a.summary.last_day;
+    const type = (right, k) => (right === 'P' ? 'put' : 'call') + (k === 1 ? '' : 's');
+    const traded = (x) => (x.qty > 0 ? `${count(x.qty)} shares, ${usd(Math.abs(x.cash) / x.qty)} each on average` : null);
+    const kids = [];
+    if (n.finished) kids.push(title(lostOrMade(n.combined, `on ${n.root}`)), el('p', { class: 'lead' }, 'Fully closed: you hold no shares and no options in it any more.'));
+    else kids.push(title(`${n.root} is not final yet.`), el('div', { class: 'lead' }, why(n, true).map((t) => el('p', null, t))));
+    kids.push(notice(a));
+
+    kids.push(el('section', null, el('h2', null, n.finished ? 'How it adds up' : 'Cash so far'),
+      ledger(n.finished ? 'Money in and out, options and shares together.' : 'This is money in and out up to now. It is not a profit or a loss.', [
+        ...b.options.map((g) => [`${g.side === 'short' ? 'Sold' : 'Bought'} ${type(g.right, 2)}`,
+          `${many(g.trades, 'trade')}, ${many(g.contracts, 'contract')}. ${g.side === 'short' ? 'What you received, minus what buying back cost' : 'What selling them brought in, minus what you paid'}.`, g.cash]),
+        b.orphan && ['Closed options from before the file', 'What opening them cost or brought in is unknown.', b.orphan],
+        b.other && ['Option rows without a quantity', null, b.other],
+        ['All options', null, n.option_cash, 'sub'],
+        b.bought.rows && ['Bought shares', traded(b.bought), b.bought.cash],
+        b.sold.rows && ['Sold shares', traded(b.sold), b.sold.cash],
+        b.dividends.rows && ['Dividends', null, b.dividends.cash],
+        ['All shares', b.bought.rows + b.sold.rows + b.dividends.rows ? null : 'No share trades in the file.', n.stock_cash, 'sub'],
+        [n.finished ? 'Together' : 'Together, so far', null, n.combined, 'sum'],
+      ], n.finished),
+      n.assumed > 0 && el('p', { class: 'small' }, `Counts ${many(n.assumed, 'trade')} as expired worthless, with no row in the file to confirm it.`)));
+
+    if (n.left) kids.push(el('section', null, el('h2', null, 'Put today\u2019s price on it'), pricer(n)));
+
+    if (b.longs.length) {
+      kids.push(el('section', null, el('h2', null, 'Options you bought'), grid('Break-even is where the stock had to be on the expiry date to pay back the cost, at 100 shares a contract.',
+        [['Option'], ['Bought'], ['Contracts', 1], ['Paid', 1], ['Break-even', 1], ['How it ended'], ['Result', 1]],
+        b.longs.map(({ lot, breakEven }) => el('tr', { role: 'row' }, el('th', { scope: 'row', role: 'rowheader' }, contractName(lot.contract)),
+          el('td', { role: 'cell', class: 'day', 'data-label': 'Bought' }, el('span', null, lot.opened)), num(count(lot.qty), 'Contracts'), num(usd(-lot.openCash), 'Paid'),
+          num((lot.contract.right === 'C' ? 'above ' : 'below ') + usd(breakEven), 'Break-even'), el('td', { role: 'cell', 'data-label': 'How it ended' }, el('span', null, ENDED[Audit.lotStatus(lot, asof)])),
+          Audit.lotStatus(lot, asof) === 'open' ? num('Still open', 'Result') : cash(Audit.lotCash(lot), 'Result', true))), null, 'cards')));
+    }
+
+    const did = (r) => {
+      if (!r.contract) return { BUY: `Bought ${many(r.qty, 'share')}`, SELL: `Sold ${many(r.qty, 'share')}`, CDIV: 'Dividend' }[r.code];
+      const what = `${count(r.qty)} ${type(r.contract.right, r.qty)}, strike $${count(r.contract.strike)}, expires ${r.contract.expiry}`;
+      return { STO: `Sold ${what}`, BTO: `Bought ${what}`, BTC: `Bought back ${what}`, STC: `Sold again ${what}`, OEXP: `Expired: ${what}`, OASGN: `Assigned: ${what}`, OEXCS: `Exercised: ${what}` }[r.code];
+    };
+    kids.push(el('section', null, el('h2', null, `Every ${n.root} trade`), grid(`${many(b.rows.length, 'row')} in the file, oldest first.`, [['Day'], ['What happened'], ['Price', 1], ['Cash', 1]],
+      b.rows.map((r) => el('tr', { role: 'row' }, el('td', { role: 'cell', class: 'day' }, r.day), el('td', { role: 'cell', class: 'what' }, did(r)),
+        el('td', { role: 'cell', class: 'n price' }, r.price ? usd(r.price) : ''), r.amount ? cash(r.amount) : el('td', { role: 'cell', class: 'n' }))), null, 'trades')));
+
+    const near = (j, word) => list[j] && el('a', { href: '#stock-' + (j + 1), 'data-beside': true }, `${word}: ${list[j].root}`);
+    if (list.length > 1) kids.push(el('nav', { class: 'beside', 'aria-label': 'Other stocks' }, near(i - 1, 'Previous') || el('span'), near(i + 1, 'Next')));
+    return kids;
+  }
+
+  // ------------------------------------------------------------------------------------- typed prices for what is left
+
+  const reading = (raw) => { const t = (raw || '').trim().replace(/[$,]/g, ''); return /^(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : null; };
+
+  // What one open stock comes to at the typed prices, or what is still missing.
+  function priced(n) {
+    const lack = [], cannot = [];
+    let shares = 0, options = 0;
+    if (n.orphan) cannot.push('an option\u2019s opening trade is not in the file');
+    if (n.short) cannot.push('earlier share buys are not in the file');
+    else if (n.shares) { if (n.root in state.marks) shares = n.shares_end * state.marks[n.root]; else lack.push('share price'); }
+    for (const o of n.open) {
+      if (o.contract.key in state.marks) options += (o.side === 'short' ? -1 : 1) * state.marks[o.contract.key] * 100 * o.qty; else lack.push('option price');
+    }
+    return { lack: [...new Set(lack)], cannot, shares, options, total: n.combined + shares + options };
+  }
+
+  // The same fields on the stock's own page and on the page with all of them; what is typed in one shows in the other.
+  function pricer(n, after) {
+    const result = el('div', { class: 'at', 'aria-live': 'polite' }), boxes = [];
+    const field = (key, label, hint) => {
+      const id = `p-${n.root.replace(/[^A-Z]/g, '-')}-${boxes.length}`;
+      const input = el('input', { id, type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-describedby': id + 'h' });
+      const bad = el('span', { class: 'bad', role: 'alert' });
+      input.value = state.typed[key] || '';
+      input.addEventListener('input', () => {
+        state.typed[key] = input.value;
+        const v = reading(input.value);
+        if (v === null) delete state.marks[key]; else state.marks[key] = v;
+        const wrong = v === null && input.value.trim() !== '';
+        input.setAttribute('aria-invalid', String(wrong));
+        bad.textContent = wrong ? 'Type a price as a number, like 12.50.' : '';
+        update();
+      });
+      boxes.push(el('div', { class: 'field' }, el('label', { for: id }, label), input, el('span', { class: 'hint', id: id + 'h' }, hint), bad));
+    };
+    if (n.shares && !n.short) field(n.root, `${n.root} share price`, `You hold ${many(n.shares_end, 'share')}.`);
+    for (const o of n.open) field(o.contract.key, `Option price: ${contractName(o.contract)}`, `${many(o.qty, 'contract')} ${o.side === 'short' ? 'sold' : 'bought'}. Per share, as quoted.`);
+    function update() {
+      const p = priced(n);
+      if (p.cannot.length) result.replaceChildren(el('p', { class: 'soft' }, `This stock cannot be finished here: ${p.cannot.join(', and ')}.`));
+      else {
+        result.replaceChildren(ledger(`${n.root} at your prices`, [['Cash so far', null, n.combined],
+          n.shares && !p.lack.includes('share price') && ['Shares at your price', null, p.shares],
+          n.open.length > 0 && !p.lack.includes('option price') && ['Open options at your price', n.open.some((o) => o.side === 'short') ? 'An option you sold counts as a cost, because you would have to buy it back.' : null, p.options],
+          !p.lack.length && ['Result at your prices', null, p.total, 'sum']], true));
+        if (p.lack.length) result.append(el('p', { class: 'soft' }, `Still needed: ${p.lack.join(' and ')}.`));
+      }
+      if (after) after();
+    }
+    update();
+    return el('div', { class: 'pricer' }, boxes.length > 0 && el('div', { class: 'fields' }, boxes), result);
+  }
+
+  function pricesPage() {
+    const { a, list } = state, open = list.filter((n) => n.left), all = el('div', { 'aria-live': 'polite' });
+    const total = () => {
+      const p = open.map(priced), ready = p.filter((x) => !x.lack.length && !x.cannot.length);
+      if (ready.length < open.length || !list.every((n) => n.left || n.finished)) {
+        const stuck = list.filter((n) => n.orphan || n.short);
+        return all.replaceChildren(el('p', { class: 'soft' }, stuck.length ? `There is no total for all ${stocks(list)}, because trades are missing from the file for ${stuck.map((n) => n.root).join(', ')}.` : `The total for all ${stocks(list)} appears here when every price is in.`));
+      }
+      const v = Audit.sum(p.map((x) => x.total)) + Audit.sum(list.filter((n) => n.finished).map((n) => n.combined));
+      return all.replaceChildren(el('p', null, `All ${stocks(list)} together, at your prices: `, el('b', { class: v < 0 ? 'neg' : null }, usd(v)), '. It moves whenever the prices do, and it leaves out the cost of closing.'));
+    };
+    const blocks = open.map((n) => el('section', { class: 'one' }, el('h2', null, n.root), pricer(n, total)));
+    total();
+    return [title('Put today\u2019s prices in'), notice(a), el('p', { class: 'lead' }, 'The page cannot look up prices. Type today\u2019s price for what is still open and it will finish the sum. Nothing you type is saved.'),
+      blocks, el('section', null, el('h2', null, 'All stocks together'), all)];
+  }
+
+  // --------------------------------------------------------------------------------- how it ended, and the average
+
+  function optionsPage() {
+    const { a } = state, asof = a.summary.last_day;
+    const part = (side, name) => {
+      const lots = a.lots.filter((l) => l.side === side);
+      if (!lots.length) return null;
+      const rows = Object.keys(ENDED).map((k) => {
+        const xs = lots.filter((l) => Audit.lotStatus(l, asof) === k);
+        return xs.length > 0 && el('tr', { role: 'row' }, el('th', { scope: 'row', role: 'rowheader' }, ENDED[k]), num(count(xs.length)),
+          num(count(Audit.sum(xs.map((l) => l.qty)))), cash(Audit.sum(xs.map(Audit.lotCash))));
+      });
+      return el('section', null, el('h2', null, name), grid('Option cash is what came in minus what went out.', [['How it ended'], ['Trades', 1], ['Contracts', 1], ['Option cash', 1]], rows, null, 'plain'));
+    };
+    return [title('How the options ended'), notice(a),
+      el('p', { class: 'lead' }, 'This is option cash alone: what an assignment did to the shares is on the result page, not here. One trade is one opening row in the file.'),
+      part('short', 'Options you sold'), part('long', 'Options you bought'), average(a.summary), el('section', null, el('h2', null, 'Trade by trade'), everyOption(a))];
+  }
+
+  function average(s) {
+    const n = s.n_closed, ci = s.ci90_mean_per_contract, section = (...kids) => el('section', { class: 'prose' }, el('h2', null, 'Average per contract'), kids);
+    if (!n) return section(el('p', null, 'No option you sold has closed yet, so there is no average.'));
+    const kids = [el('p', null, `Across ${many(n, 'closed trade')} where you sold an option, the average was `, el('b', null, usd(s.mean_per_contract_closed)),
+      ` of option cash per contract, counting each trade once. Counting each contract once (${count(s.contracts_closed)} of them), it was `, el('b', null, usd(s.mean_per_contract_closed_weighted)), '.'),
+    el('p', null, 'This is option cash only. A sold put that was assigned counts as a gain here even if the shares it delivered lost far more, so this number can look good on a record that lost money.')];
+    if (ci) {
+      kids.push(el('p', null, `With only ${many(n, 'trade')}, luck moves the average. The 90% range around the first figure runs from `, el('b', null, usd(ci[0])), ' to ', el('b', null, usd(ci[1])),
+        s.ci_covers_zero ? '. It includes zero, so this record cannot tell a real average from none at all.' : '. It does not include zero.',
+        ' The range also treats every trade as independent. Trades on the same stock at the same time are not, so the honest range is wider.'));
+    } else kids.push(el('p', null, 'One trade is not enough to put a range around it.'));
+    return section(...kids);
+  }
+
+  // -------------------------------------------------------------------------------------------- what was in the file
+
+  function filePage() {
+    const { a } = state, kids = [];
+    const rowList = (rows) => el('ul', { class: 'rowlist' }, rows.map((r) => el('li', null, `Line ${r.line}. ${r.reason || ''}`, el('code', null, r.text))));
+    const box = (name, ...body) => el('section', null, el('h2', null, name), body);
+    if (a.leftOut.length) kids.push(box(`${many(a.leftOut.length, 'row')} could not be read`, el('p', null, 'These rows are in none of the totals.'), rowList(a.leftOut)));
+    if (a.partly.length) kids.push(box(`${many(a.partly.length, 'row')} only partly used`, rowList(a.partly)));
+    if (a.orphans.length) {
+      kids.push(box(`${many(a.orphans.length, 'closing trade')} with no opening trade in the file`,
+        el('p', null, 'These positions were opened before the file starts, so what they first cost or brought in is unknown. Their cash is under \u201cNot final\u201d on the result page, marked there, and is left out of the average.'),
+        grid('Closing trades with no opening trade', [['Day'], ['Contract'], ['Contracts', 1], ['Cash', 1]],
+          a.summary.orphan_closes.map((o, i) => el('tr', { role: 'row' }, el('td', { role: 'cell', class: 'day' }, o.day), el('td', { role: 'cell' }, contractName(a.orphans[i].contract)), num(count(o.qty), 'Contracts'), cash(o.cash, 'Cash'))), null, 'cards')));
+    }
+    if (a.assumed.length) {
+      kids.push(box(`${many(a.assumed.length, 'trade')} assumed to have expired worthless`,
+        el('p', null, 'These were still open after their expiry date and the file has no row saying what happened. The page assumes they expired worthless, and the totals count them that way. Without prices it cannot check. If one was assigned or exercised, look for the matching stock trade.'),
+        el('ul', { class: 'rowlist' }, a.assumed.map(({ lot, qty }) => el('li', null, `${contractName(lot.contract)}: ${many(qty, 'contract')} ${lot.side === 'short' ? 'sold' : 'bought'} on ${lot.opened}`)))));
+    }
+    const clean = !a.leftOut.length && !a.partly.length;
+    return [title('What was in your file'),
+      el('p', { class: 'lead' }, clean ? `All ${many(a.rows.length, 'activity row')} in the file could be read.` : `${many(a.rows.length, 'row')} could be read. These are the ones to look at before you rely on the totals.`),
+      kids, otherRows(a),
+      a.textLines.length > 0 && el('details', null, el('summary', null, `${many(a.textLines.length, 'line')} of plain text skipped`), el('p', null, 'Not activity. Robinhood ends the file with a note.'), rowList(a.textLines))];
+  }
+
+  // ------------------------------------------------------------------------------------- compared with holding
+
+  function comparison(a) {
+    const result = el('div', { 'aria-live': 'polite' });
+    const input = el('input', { type: 'file', id: 'prices', accept: '.csv,text/csv', 'aria-describedby': 'prices-help' });
+    const hold = el('select', { id: 'hold' }), holdField = el('div', { class: 'field', hidden: true }, el('label', { for: 'hold' }, 'Compare with holding'), hold);
+    const whole = el('input', { type: 'checkbox', id: 'whole', autocomplete: 'off' });
+    const where = (t) => t.replace('in the section above', 'under \u201cPut today\u2019s prices in\u201d, from the result page');
+    const not = (given) => { const reasons = given.map(where); return result.replaceChildren(el('p', { class: 'warn' }, el('b', null, 'Not computed. '), reasons.length === 1 ? reasons[0] : 'The reasons:'), reasons.length > 1 && el('ul', { class: 'rowlist' }, reasons.map((r) => el('li', null, r))) || ''); };
+
+    function refresh() {
+      // Said before asking for prices: with rows missing, no price file can make this right.
+      const broken = [];
+      if (a.leftOut.length) broken.push(`${many(a.leftOut.length, 'row')} in the activity file could not be read, so the comparison would be wrong. Adding prices will not change that.`);
+      if (!state.prices && broken.length) return not(broken);
+      if (!state.prices) return result.replaceChildren(el('p', { class: 'soft' }, 'The answer appears here once you have done both steps.'));
+      const why = [];
+      if (!whole.checked) why.push('Confirm that the file goes back to the day the account was opened.');
+      if (a.leftOut.length) why.push(`${many(a.leftOut.length, 'row')} in the activity file could not be read.`);
+      if (a.partly.some((p) => p.shares)) why.push('The number of shares may be wrong: see the partly used rows under \u201cWhat was in your file\u201d.');
+      why.push(...Audit.comparisonBlockers(a.rows, a.lots, state.prices, hold.value, state.marks));
+      if (why.length) return not(why);
+      const m = Audit.markedLine(a.rows, a.lots, state.prices, hold.value, state.marks);
+      if (m.error || m.monthly.some((x) => !Number.isFinite(x.account))) return not([m.error ? m.error + '.' : 'In at least one month the account had no money in it to measure against.']);
+      const cell = (k, v) => el('div', { class: 'cell' }, el('dt', null, k), el('dd', { class: 'val' + (v < 0 ? ' neg' : '') }, pct(v)));
+      const ci = m.ci90_mean_monthly_excess;
+      const other = Object.keys(a.summary.cash_rows_by_code).filter((k) => !Audit.EXTERNAL.has(k) && !['BUY', 'SELL', 'CDIV'].includes(k));
+      result.replaceChildren(
+        el('dl', { class: 'cells' }, cell('Your whole account', m.account_total_mwr), cell(`Holding ${hold.value}`, m.hold_total)),
+        el('p', null, `From ${m.firstDay} to ${m.lastDay}, ${many(m.months, 'calendar month')}. The account came out ${pct(m.mean_monthly_excess_vs_hold)} a month against holding, on average`,
+          ci ? `, with a 90% range from ${pct(ci[0])} to ${pct(ci[1])}${m.ci_covers_zero ? '. The range includes zero, so this cannot tell the two apart.' : '. The range does not include zero.'}` : '. One month is not enough for a range.',
+          m.months < 12 ? ' With fewer than twelve months, treat the range as rough.' : ''),
+        el('p', { class: 'small' }, 'The account is everything in it: cash, every stock and the options. Returns are weighted by when money moved in or out. At each close, open options are counted at intrinsic value: what exercising them would be worth, not a quoted price. That leaves out time value, so buying back an option you sold would have cost more. On the last day they are counted at the prices you typed. Holding leaves out dividends unless your price file includes them.',
+          m.assumed_worthless.length > 0 && ` Assumed worthless, with no closing row in the file: ${m.assumed_worthless.map((x) => `${x.contract} (closed at ${usd(x.close)} on ${x.close_day}${x.note ? '; ' + x.note : ''})`).join(', ')}.`,
+          other.length > 0 && ` Counted as gains or costs, not as deposits: ${other.join(', ')}.`));
+      return undefined;
+    }
+
+    input.addEventListener('change', async () => {
+      const file = input.files[0];
+      if (!file) return;
+      const mine = state;
+      try {
+        const p = Audit.readPrices(await decode(file));
+        if (state !== mine) return;
+        state.prices = p;
+        const known = Object.keys(p).sort();
+        const busiest = Object.entries(a.summary.short_lots_by_root).sort((x, y) => y[1] - x[1]).map(([k]) => k).find((k) => known.includes(k));
+        hold.replaceChildren(...known.map((k) => el('option', { value: k, selected: k === busiest }, k)));
+        holdField.hidden = false;
+        refresh();
+      } catch (e) {
+        state.prices = null;
+        holdField.hidden = true;
+        not([e.message]);
+      }
+    });
+    hold.addEventListener('change', refresh);
+    whole.addEventListener('change', refresh);
+    state.refresh = refresh;
+    refresh();
+    return [title('Compared with simply holding the stock'), a.leftOut.length ? result : notice(a), a.leftOut.length > 0 && el('p', null, el('a', { href: '#file' }, 'See what could not be read.')),
+      el('p', { class: 'lead' }, 'Would the account have done better by buying one stock and leaving it alone? That needs a price for every trading day, and this page has none, so you supply them.'),
+      el('ol', { class: 'steps' },
+        el('li', null, el('h2', null, 'Confirm your file is complete'),
+          el('label', { class: 'tick' }, whole, el('span', null, 'My activity file goes back to the day the account was opened. Without that, the money already in the account is unknown and the comparison would be wrong.'))),
+        el('li', null, el('h2', null, 'Add daily prices'),
+          el('p', { id: 'prices-help' }, 'You need a CSV with the columns ', el('code', null, 'date,root,close'), ': one line per trading day and name, dates like 2025-01-31. It must cover every stock the account held, every name you had an option open on, and the one you want to compare with. Many sites let you download daily closing prices. This file is read the same way as the first and goes nowhere.'),
+          el('label', { class: 'file', for: 'prices' }, 'Daily prices CSV'), input, holdField)),
+      !a.leftOut.length && el('h2', null, 'The comparison'), !a.leftOut.length && result];
+  }
+
+  // ------------------------------------------------------------------------------------------------- the detail
+
+  function everyOption(a) {
+    const asof = a.summary.last_day;
+    const lots = el('details', null, el('summary', null, `Every option trade (${count(a.lots.length)})`));
+    lots.addEventListener('toggle', () => {
+      if (!lots.open || lots.dataset.drawn) return;
+      lots.dataset.drawn = '1';
+      lots.append(grid('Every option trade, oldest first', [['Contract'], ['Side'], ['Opened'], ['Contracts', 1], ['Cash at open', 1], ['How it ended'], ['Last close'], ['Cash at close', 1], ['Option cash', 1]],
+        a.lots.map((l) => el('tr', { role: 'row' }, el('th', { scope: 'row', role: 'rowheader' }, l.contract.label), el('td', { role: 'cell' }, l.side === 'short' ? 'Sold' : 'Bought'), el('td', { role: 'cell' }, l.opened), num(count(l.qty)),
+          cash(l.openCash), el('td', { role: 'cell' }, ENDED[Audit.lotStatus(l, asof)]), el('td', { role: 'cell' }, l.closes.length ? l.closes[l.closes.length - 1].day : ''), cash(Audit.lotCash(l) - l.openCash), cash(Audit.lotCash(l))))));
+    });
+    return lots;
+  }
+
+  function otherRows(a) {
+    return el('section', null, el('h2', null, 'All other rows, by Robinhood\u2019s code'),
+      el('p', null, 'Deposits, interest, fees, dividends and every stock trade, including names you never traded options on.'),
+      grid('Rows that are not option trades', [['Code'], ['Rows', 1], ['Cash', 1]],
+        Object.entries(a.summary.cash_rows_by_code).sort(([x], [y]) => (x < y ? -1 : 1)).map(([k, v]) => el('tr', { role: 'row' }, el('th', { scope: 'row', role: 'rowheader' }, k), num(count(v.n)), cash(v.amount))), null, 'plain narrow'));
+  }
+
+  // --------------------------------------------------------------------------------------------- moving between pages
+
+  /* Every page is a view in this one file, named by the part of the address after "#". Your browser's history keeps those
+     addresses, so they never hold a stock's name: "#stock-3" is only the third in the list. The tab title is neutral too. */
+  const TITLE = 'What did your options really make? \u2013 Half Delta';
+  const TEXTS = ['start', 'check', 'counts'];
+  const PAGES = {
+    result: ['Result', resultPage], prices: ['Today\u2019s prices', pricesPage], options: ['Option trades', optionsPage], file: ['Your file', filePage],
+    compare: ['Compared with holding', () => state.compare || (state.compare = comparison(state.a))],
+  };
+  let here = '', before = '', beside = false;
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+  function route() {
+    let to = location.hash.slice(1) || 'start';
+    const stock = /^stock-(\d+)$/.exec(to);
+    const drawn = state && (stock ? state.list[stock[1] - 1] : PAGES[to]);
+    if (!drawn && !TEXTS.includes(to)) { to = 'start'; go(to, true); } // no file is open, for example after a reload
+    if (to === here) return;
+    const first = !here;
+    if (!beside) before = here;
+    beside = false;
+    here = to;
+    for (const id of TEXTS) $(id).hidden = id !== to;
+    out.hidden = !drawn;
+    if (drawn) {
+      const kids = stock ? stockPage(stock[1] - 1) : PAGES[to][1]();
+      out.replaceChildren(strip(), ...[to !== 'result' && el('p', { class: 'back' }, el('a', { href: '#result', 'data-back': true }, 'Back to the result')), kids].flat(3).filter(Boolean));
+      if (to === 'compare' && state.refresh) state.refresh();
+    } else if (to !== 'start') {
+      const back = $(to).querySelector('[data-back]');
+      back.setAttribute('href', state ? '#result' : '#start');
+      back.textContent = state ? 'Back to the result' : 'Back to the start';
+    }
+    document.title = (drawn ? (stock ? 'One stock' : PAGES[to][0]) + ' \u2013 ' : '') + TITLE;
+    for (const a of document.querySelectorAll('.top nav a')) if (a.getAttribute('href') === '#' + to) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (first) return;
+    // Coming back to the result puts you where you left it, on the link you followed.
+    const place = to === 'result' && state.place;
+    const from = place && [...out.querySelectorAll('a')].find((x) => x.getAttribute('href') === place.href);
+    if (from) { from.focus({ preventScroll: true }); window.scrollTo(0, place.y); } else {
+      const h = (drawn ? out : $(to)).querySelector('h1');
+      h.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const href = a.getAttribute('href');
+    if (here === 'result') state.place = { href, y: window.scrollY };
+    if (a.hasAttribute('data-back') && before && href === '#' + before) { e.preventDefault(); history.back(); }
+    // Next and Previous replace the step, so one Back always returns to the result.
+    if (a.hasAttribute('data-beside')) { e.preventDefault(); beside = true; go(href.slice(1), true); }
+  });
+  window.addEventListener('hashchange', route);
+
+  // The example on the first page is the made-up file's first stock, put through the same arithmetic.
+  function example() {
+    const n = names(Audit.run(SAMPLE)).find((x) => x.finished && x.option_cash > 0 && x.combined < 0);
+    if (!n) return;
+    $('example').append(el('p', null, `One invented stock, ${n.root}. The options brought in cash. The shares they led to lost more.`),
+      ledger(`${n.root}, made-up data`, [['Options', null, n.option_cash, 'part'], ['Shares', null, n.stock_cash, 'part'], ['Together', null, n.combined, 'sum']], true));
+  }
+
+  // ---------------------------------------------------------------------------------------------------- wiring
+
+  $('file').addEventListener('change', () => { if ($('file').files[0]) open($('file').files[0]); });
+  for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('click', () => { $('file').value = ''; clear(); show(SAMPLE, null); });
+  // A file dropped beside the box would otherwise replace the page with its own contents.
+  window.addEventListener('dragover', (e) => { e.preventDefault(); });
+  window.addEventListener('drop', (e) => {
+    if (e.target.matches && e.target.matches('input[type="file"]')) return;
+    e.preventDefault();
+    const file = e.dataTransfer && e.dataTransfer.files[0];
+    if (file && $('drop').contains(e.target)) { $('file').value = ''; open(file); }
+  });
+  example();
+  route();
+})();
+</script>
+</body>
+</html>

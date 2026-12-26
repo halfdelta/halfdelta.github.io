@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I thought my options were making money – Half Delta</title>
+  <meta name="description" content="Selling options kept putting cash in my account. Then I added up the shares.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ECEEEA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E151E" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://halfdelta.com/blog/options-making-money/">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:site_name" content="Half Delta">
+  <meta property="og:title" content="I thought my options were making money">
+  <meta property="og:description" content="Selling options kept putting cash in my account. Then I added up the shares.">
+  <meta property="og:url" content="https://halfdelta.com/blog/options-making-money/">
+  <meta property="og:image" content="https://halfdelta.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A family of S-shaped curves that all pass through one point, labeled Half Delta.">
+  <meta property="article:published_time" content="2026-12-26">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="I thought my options were making money">
+  <meta name="twitter:description" content="Selling options kept putting cash in my account. Then I added up the shares.">
+  <meta name="twitter:image" content="https://halfdelta.com/og-image.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta name="author" content="Slava Boichenko">
+  <meta property="article:author" content="https://halfdelta.com/team/#gorilla">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+  <main class="page">
+    <nav class="top" aria-label="Site"><a href="/">Half Delta</a><span class="sep" aria-hidden="true">/</span><a href="/blog/">Engineering blog</a></nav>
+    <article>
+      <header>
+        <p class="series"><a href="/blog/#trading-records">Trading records</a></p>
+        <h1>I thought my options were making money</h1>
+        <p class="dek">Selling options kept putting cash in my account. Then I added up the shares.</p>
+        <p class="byline"><time datetime="2026-12-26">December 26, 2026</time> · <a href="https://www.linkedin.com/in/slavaboichenko/" rel="noopener">Slava Boichenko</a>, Founding Engineer @ Half Delta Research</p>
+        <ul class="tags" aria-label="Tags"><li><a href="/blog/?tag=options">options</a></li><li><a href="/blog/?tag=tools">tools</a></li></ul>
+      </header>
+
+      <div class="essay">
+        <p>A few years ago I sold options on stocks I owned, mostly calls that ran for a week or two. Each sale put cash in my account, and it felt like it was working. This month I finally added everything up, stock by stock. I had lost money, and I hadn’t realized it.</p>
+
+        <h2>How the loss hides</h2>
+        <p>Here is the pattern on an invented stock, XFERN:</p>
+        <div class="tbl"><table>
+          <thead><tr><th>Day</th><th>What happened</th><th class="n">Cash</th></tr></thead>
+          <tbody>
+            <tr><td>Jan 10</td><td>Sold a put, strike $50</td><td class="n">+$119.95</td></tr>
+            <tr><td>Jan 31</td><td>Put assigned: bought 100 shares at $50</td><td class="n">−$5,000.00</td></tr>
+            <tr><td>Feb 7</td><td>Sold a call, strike $50. It expired.</td><td class="n">+$89.95</td></tr>
+            <tr><td>Mar 7</td><td>Sold a call, strike $44</td><td class="n">+$79.95</td></tr>
+            <tr><td>Mar 14</td><td>Dividend</td><td class="n">+$12.00</td></tr>
+            <tr><td>Mar 28</td><td>Call assigned: sold 100 shares at $44</td><td class="n">+$4,400.00</td></tr>
+          </tbody>
+        </table></div>
+        <p>The three options brought in $289.85. The shares, dividend included, lost $588.00. Together that is a loss of <b>$298.15</b>.</p>
+        <p>The option cash arrives the day you sell. The loss builds up in the shares and only becomes final when you sell them. I was watching the first number and never put the two side by side.</p>
+
+        <h2>What I found in my own record</h2>
+        <p>I’ll keep the stocks and the amounts to myself. On the stocks I have fully closed, the options brought in cash overall, and the shares lost more. Two habits stand out:</p>
+        <ul>
+          <li><b>I sold calls below what the shares had cost me.</b> When the stock came back up, I had already agreed to sell at a loss. XFERN’s last call does the same: it paid $79.95 and locked in a $6 loss on each of 100 shares.</li>
+          <li><b>I kept buying one stock as it fell,</b> and only started selling calls on it after most of the drop.</li>
+        </ul>
+        <p>This doesn’t show that selling options is a bad idea. One person’s record, mostly from a falling market, can’t settle that. It does show that the cash coming in is not the result.</p>
+
+        <h2>Check your own</h2>
+        <p>We built a small free page that does this sum. It reads the account activity file you can download from Robinhood and puts the options and the shares together for each stock, down to every trade.</p>
+        <p><a href="/tools/options-check/"><b>Open the options check</b></a></p>
+        <p>Your file is read inside your browser, and the page has no code to upload it. You don’t have to take our word for that: the page explains how to check, including using it with the internet off.</p>
+        <p>It has limits. It reads only Robinhood’s file. It doesn’t adjust for stock splits or transferred shares, it can’t look up prices, and it isn’t a tax record. It is also new. If it gets something wrong, tell us on <a href="https://www.linkedin.com/company/half-delta/" rel="noopener">LinkedIn</a>, but please don’t send us your file.</p>
+        <p class="foot">XFERN and its trades are made up. This post describes past trades and a way to add them up. It is not investment advice. Half Delta is not affiliated with Robinhood.</p>
+      </div>
+      <aside class="author" aria-label="About the author">
+        <p>Written by <a href="https://www.linkedin.com/in/slavaboichenko/" rel="noopener">Slava Boichenko</a>, Founding Engineer @ Half Delta Research. The views here are the author's own and are shared on behalf of Half Delta Research only; they do not represent any other employer or organization.</p>
+      </aside>
+    </article>
+  </main>
+  <footer class="site-foot">
+    <div class="site-foot-in">
+      <p>&copy; 2026 Half Delta Research. All rights reserved.</p>
+      <nav aria-label="Footer"><a href="/">Home</a><span aria-hidden="true"> · </span><a href="/blog/">Engineering blog</a><span aria-hidden="true"> · </span><a href="/tools/">Tools</a><span aria-hidden="true"> · </span><a href="/team/">Team</a><span aria-hidden="true"> · </span><a href="https://www.linkedin.com/company/half-delta/" rel="noopener">LinkedIn</a></nav>
+    </div>
+  </footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e14d8b1ceecb42c0a36ab5ed03851e77"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
