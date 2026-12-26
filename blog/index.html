@@ -37,10 +37,28 @@
     </div>
     <div class="tagbar" id="tagbar" role="group" aria-label="Filter by tag" hidden></div>
     <!-- Sections. One <li> per post, newest first; data-tags is space-separated and matches the post's tag list. -->
+    <section class="blog-section" id="trading-records" aria-labelledby="h-trading-records">
+      <h2 id="h-trading-records">Trading records</h2>
+      <p class="section-dek">What real trading records show once everything is added up.</p>
+      <ul class="entries">
+        <li data-tags="options tools">
+          <time datetime="2026-12-26">December 26, 2026</time>
+          <a href="/blog/options-making-money/">I thought my options were making money</a>
+          <p>Selling options kept putting cash in my account. Then I added up the shares.</p>
+          <ul class="tags"><li><a href="?tag=options">options</a></li><li><a href="?tag=tools">tools</a></li></ul>
+        </li>
+      </ul>
+    </section>
     <section class="blog-section" id="memecoins" aria-labelledby="h-memecoins">
       <h2 id="h-memecoins">Six weeks of memecoins</h2>
       <p class="section-dek">Six weeks trying to trade freshly launched Solana memecoins: what we built, what we measured and what we killed.</p>
       <ul class="entries">
+        <li data-tags="memecoins costs statistics methods">
+          <span class="part">Part 3 · <time datetime="2026-12-25">December 25, 2026</time></span>
+          <a href="/blog/memecoin-warning-flags/">We tested 13 memecoin warning flags. Most are still open questions.</a>
+          <p>Among pools holding at least 5 SOL, a split we made after seeing the main results, a small buy lost half or more of its value 11 to 20 percentage points more often when the coin’s creator had already sold. One flag pointed the opposite way from its warning. Most of the others are unsettled.</p>
+          <ul class="tags"><li><a href="?tag=memecoins">memecoins</a></li><li><a href="?tag=costs">costs</a></li><li><a href="?tag=statistics">statistics</a></li><li><a href="?tag=methods">methods</a></li></ul>
+        </li>
         <li data-tags="memecoins costs execution backtesting">
           <span class="part">Part 2 · <time datetime="2026-12-17">December 17, 2026</time></span>
           <a href="/blog/the-toll/">The toll</a>
@@ -78,7 +96,7 @@
   <footer class="site-foot">
     <div class="site-foot-in">
       <p>&copy; 2026 Half Delta Research. All rights reserved.</p>
-      <nav aria-label="Footer"><a href="/">Home</a><span aria-hidden="true"> · </span><a href="/blog/">Engineering blog</a><span aria-hidden="true"> · </span><a href="/team/">Team</a><span aria-hidden="true"> · </span><a href="https://www.linkedin.com/company/half-delta/" rel="noopener">LinkedIn</a></nav>
+      <nav aria-label="Footer"><a href="/">Home</a><span aria-hidden="true"> · </span><a href="/blog/">Engineering blog</a><span aria-hidden="true"> · </span><a href="/tools/">Tools</a><span aria-hidden="true"> · </span><a href="/team/">Team</a><span aria-hidden="true"> · </span><a href="https://www.linkedin.com/company/half-delta/" rel="noopener">LinkedIn</a></nav>
     </div>
   </footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e14d8b1ceecb42c0a36ab5ed03851e77"}'></script><!-- End Cloudflare Web Analytics -->

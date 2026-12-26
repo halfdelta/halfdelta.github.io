@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Six weeks of memecoins, Part 3: We tested 13 memecoin warning flags. Most are still open questions. – Half Delta</title>
+  <meta name="description" content="Among pools holding at least 5 SOL, a split we made after seeing the main results, a small buy lost half or more of its value 11 to 20 percentage points more often when the coin’s creator had already sold. One flag pointed the opposite way from its warning. Most of the others are unsettled.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ECEEEA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E151E" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://halfdelta.com/blog/memecoin-warning-flags/">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:site_name" content="Half Delta">
+  <meta property="og:title" content="Six weeks of memecoins, Part 3: We tested 13 memecoin warning flags. Most are still open questions.">
+  <meta property="og:description" content="Among pools holding at least 5 SOL, a split we made after seeing the main results, a small buy lost half or more of its value 11 to 20 percentage points more often when the coin’s creator had already sold. One flag pointed the opposite way from its warning. Most of the others are unsettled.">
+  <meta property="og:url" content="https://halfdelta.com/blog/memecoin-warning-flags/">
+  <meta property="og:image" content="https://halfdelta.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A family of S-shaped curves that all pass through one point, labeled Half Delta.">
+  <meta property="article:published_time" content="2026-12-25">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Six weeks of memecoins, Part 3: We tested 13 memecoin warning flags. Most are still open questions.">
+  <meta name="twitter:description" content="Among pools holding at least 5 SOL, a split we made after seeing the main results, a small buy lost half or more of its value 11 to 20 percentage points more often when the coin’s creator had already sold. One flag pointed the opposite way from its warning. Most of the others are unsettled.">
+  <meta name="twitter:image" content="https://halfdelta.com/og-image.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta name="author" content="Slava Boichenko">
+  <meta property="article:author" content="https://halfdelta.com/team/#gorilla">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <style>
+    .tollbar { display: flex; height: 38px; border-radius: 3px; overflow: hidden; background: var(--rule); margin: var(--space-2) 0; }
+    .tollbar span { height: 100%; }
+    .keys { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.8rem; color: var(--muted); }
+    .keys i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+    .big { font-size: 2rem; font-variant-numeric: tabular-nums; color: var(--signal); }
+    .calc #be { font-size: var(--text-small); line-height: 1.45; margin-bottom: var(--space-2); }
+    .calc .hint { margin-bottom: 0; }
+    .wide { margin-bottom: var(--space-2); }
+    .wide:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+    .wide table { min-width: 44rem; }
+    .wide thead th { vertical-align: bottom; white-space: normal; }
+    .wide tbody th { font-weight: 400; border-bottom-color: var(--rule); }
+    .wide th:first-child { position: sticky; left: 0; background: var(--paper); min-width: 9.5rem; max-width: 17rem; padding-left: 0; }
+    .wide thead th:last-child { min-width: 9.5rem; }
+    .calc label .v { white-space: nowrap; }
+    .wide .ci { display: block; font-size: 0.9em; color: var(--muted); }
+    .tnote { font-family: var(--sans); font-size: var(--text-small); line-height: 1.45; color: var(--muted); }
+    @media (min-width: 58rem) { .wide { width: 52rem; margin-left: calc((100% - 52rem) / 2); } }
+    @media (max-width: 30rem) { .wide th:first-child { max-width: 9.5rem; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <nav class="top" aria-label="Site"><a href="/">Half Delta</a><span class="sep" aria-hidden="true">/</span><a href="/blog/">Engineering blog</a></nav>
+    <article>
+      <header>
+        <p class="series"><a href="/blog/#memecoins">Six weeks of memecoins</a> · Part 3</p>
+        <h1>We tested 13 memecoin warning flags. Most are still open questions.</h1>
+        <p class="dek">Among pools holding at least 5 SOL, a split we made after seeing the main results, a small buy lost half or more of its value 11 to 20 percentage points more often when the coin’s creator had already sold. One flag pointed the opposite way from its warning. Most of the others are unsettled.</p>
+        <p class="byline"><time datetime="2026-12-25">December 25, 2026</time> · <a href="https://www.linkedin.com/in/slavaboichenko/" rel="noopener">Slava Boichenko</a>, Founding Engineer @ Half Delta Research</p>
+        <ul class="tags" aria-label="Tags"><li><a href="/blog/?tag=memecoins">memecoins</a></li><li><a href="/blog/?tag=costs">costs</a></li><li><a href="/blog/?tag=statistics">statistics</a></li><li><a href="/blog/?tag=methods">methods</a></li></ul>
+      </header>
+
+      <div class="essay">
+        <p>Trading screens put warning labels on new memecoins: "creator sold", "snipers", "low liquidity". A label doesn’t tell you how often coins that carry it go on to collapse, or how often coins without it do. We counted.</p>
+
+        <h2>What we counted</h2>
+
+        <ul>
+          <li><strong>The coins:</strong> pump.fun coins that had just "graduated", meaning they had moved to a trading pool on PumpSwap. We recorded the market ourselves on 19 usable days from November 3 to 23, 2026, which gave 10,550 coins.</li>
+          <li><strong>The test:</strong> a simulated buy of 0.1 SOL about one minute after graduation, valued as if sold 30 minutes later, after exchange fees.</li>
+          <li><strong>A collapse:</strong> that buy lost half or more. It doesn’t mean fraud, and it doesn’t mean the coin went to zero.</li>
+        </ul>
+
+        <p>We fixed the flags, the definition of a collapse and the rules for each verdict before we looked at these results. For the first five flags in the table we had already seen an early version, under a different definition of a collapse.</p>
+
+        <h2>The full table</h2>
+
+        <p>Overall, 69.4&nbsp;% of these buys collapsed. <strong>That figure is too high, for a reason explained right under the table. Please read the two together.</strong></p>
+
+        <p>"Difference" is the collapse rate with the flag minus the rate without it, in percentage points. A plus sign means flagged coins collapsed more often. The range in brackets is a 95&nbsp;% interval. "Carries information" means the flag warned and passed the checks we had set against luck. "Points the wrong way" means it passed the same checks in the opposite direction.</p>
+
+        <div class="tbl wide" tabindex="0" role="region" aria-label="All 13 flags, main table"><table>
+          <thead><tr><th scope="col">Flag, one minute after graduation</th><th scope="col" class="n">Coins flagged</th><th scope="col" class="n">Collapsed, with flag</th><th scope="col" class="n">Collapsed, without</th><th scope="col" class="n">Difference</th><th scope="col">Verdict on this table</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Less than 60 SOL in the pool</th><td class="n">4,110</td><td class="n">88.1&nbsp;%</td><td class="n">57.5&nbsp;%</td><td class="n">+30.6 <span class="ci">(+27.2 to +33.3)</span></td><td>Carries information</td></tr>
+            <tr><th scope="row">Fewer than 20 wallets had bought in the pool</th><td class="n">1,838</td><td class="n">67.1&nbsp;%</td><td class="n">69.8&nbsp;%</td><td class="n">−2.7 <span class="ci">(−9.0 to +3.3)</span></td><td>No measurable difference</td></tr>
+            <tr><th scope="row">One wallet made at least half of the buying</th><td class="n">3,587</td><td class="n">67.0&nbsp;%</td><td class="n">70.6&nbsp;%</td><td class="n">−3.6 <span class="ci">(−7.6 to +0.2)</span></td><td>No measurable difference</td></tr>
+            <tr><th scope="row">Buys were under 45&nbsp;% of trading</th><td class="n">2,020</td><td class="n">73.4&nbsp;%</td><td class="n">68.4&nbsp;%</td><td class="n">+4.9 <span class="ci">(+2.1 to +7.5)</span></td><td>Carries information</td></tr>
+            <tr><th scope="row">The pool had lost more than half its SOL since graduation</th><td class="n">2,823</td><td class="n">87.1&nbsp;%</td><td class="n">62.9&nbsp;%</td><td class="n">+24.3 <span class="ci">(+21.6 to +26.6)</span></td><td>Carries information</td></tr>
+            <tr><th scope="row">A single sale of 5 SOL or more *</th><td class="n">2,250</td><td class="n">63.3&nbsp;%</td><td class="n">71.0&nbsp;%</td><td class="n">−7.7 <span class="ci">(−11.7 to −3.8)</span></td><td>Points the wrong way</td></tr>
+            <tr><th scope="row">Snipers: other wallets bought at least 10&nbsp;% of the supply in the first moments after launch</th><td class="n">5,039</td><td class="n">62.7&nbsp;%</td><td class="n">75.3&nbsp;%</td><td class="n">−12.6 <span class="ci">(−16.6 to −8.8)</span></td><td>Points the wrong way</td></tr>
+            <tr><th scope="row">Bundled launch: at least 3 other wallets bought in the same instant as the launch</th><td class="n">4,831</td><td class="n">63.5&nbsp;%</td><td class="n">74.1&nbsp;%</td><td class="n">−10.6 <span class="ci">(−14.5 to −6.8)</span></td><td>Points the wrong way</td></tr>
+            <tr><th scope="row">Early sellers: the first buyers had already sold 1 SOL or more</th><td class="n">4,684</td><td class="n">66.2&nbsp;%</td><td class="n">71.4&nbsp;%</td><td class="n">−5.2 <span class="ci">(−10.0 to −0.6)</span></td><td>Points the wrong way</td></tr>
+            <tr><th scope="row">The creator had sold</th><td class="n">5,344</td><td class="n">80.4&nbsp;%</td><td class="n">56.2&nbsp;%</td><td class="n">+24.2 <span class="ci">(+21.7 to +26.8)</span></td><td>Carries information</td></tr>
+            <tr><th scope="row">Ten buyers took at least 30&nbsp;% of the supply †</th><td class="n">5,551</td><td class="n">57.6&nbsp;%</td><td class="n">72.0&nbsp;%</td><td class="n">−14.3 <span class="ci">(−17.2 to −11.5)</span></td><td>Too unreliable to say</td></tr>
+            <tr><th scope="row">The creator bought at least 5&nbsp;% of the supply †</th><td class="n">1,702</td><td class="n">41.7&nbsp;%</td><td class="n">67.0&nbsp;%</td><td class="n">−25.3 <span class="ci">(−30.5 to −19.5)</span></td><td>Too unreliable to say</td></tr>
+            <tr><th scope="row">Graduated within a minute of launch</th><td class="n">3,435</td><td class="n">46.3&nbsp;%</td><td class="n">80.7&nbsp;%</td><td class="n">−34.4 <span class="ci">(−37.9 to −30.9)</span></td><td>Points the wrong way</td></tr>
+          </tbody>
+        </table></div>
+
+        <p class="tnote">Differences are calculated before rounding. Some rows leave out coins whose launch we did not record. For the row marked *, the size of the difference depends on how we treat gaps in our recording. For the rows marked †, we see trades but not transfers between wallets, so these are not the holder figures that trading screens show. Our figures did not add up for 26.2&nbsp;% of coins, which is over the limit we had set for giving a verdict.</p>
+
+        <h2>Why you can’t read that table on its own</h2>
+
+        <p>Of these coins, 36.0&nbsp;% sat in tiny pools holding less than 5 SOL. Our test can’t measure those. It prices the sale against the pool as recorded, and the recorded pool never received our 0.1 SOL. In a pool holding 0.4 SOL, that alone shows up as a loss of a third, even if nobody else trades. So the 90.1&nbsp;% collapse rate we got there is largely a flaw in our test, not something the market did.</p>
+
+        <p>Tiny pools also carry some flags far more often than others, which bends the whole table. So we looked again in two ways:</p>
+
+        <ul>
+          <li><strong>Only pools with at least 5 SOL:</strong> 6,752 coins in November, and 4,453 on 13 usable days from December 1 to 15. We made this split after seeing the main table, so it is exploratory. December repeats the pattern but doesn’t confirm it.</li>
+          <li><strong>Price alone, in all pools:</strong> had the price at least halved 30 minutes later? This measure doesn’t have the flaw. We chose it in advance as a secondary measure, so it carries no verdict. By this count, 53.7&nbsp;% of the November coins had halved.</li>
+        </ul>
+
+        <div class="tbl wide" tabindex="0" role="region" aria-label="The second look at the flags"><table>
+          <thead><tr><th scope="col">Flag</th><th scope="col" class="n">At least 5 SOL, November</th><th scope="col" class="n">At least 5 SOL, December</th><th scope="col" class="n">Price halved, all pools, November</th><th scope="col">Where it stands</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">The creator had sold</th><td class="n">+20.4 <span class="ci">(+17.0 to +23.8)</span></td><td class="n">+11.0 <span class="ci">(+6.3 to +15.0)</span></td><td class="n">+5.5 <span class="ci">(+2.8 to +8.2)</span></td><td><strong>Finding:</strong> more collapses</td></tr>
+            <tr><th scope="row">Graduated within a minute</th><td class="n">−22.7 <span class="ci">(−26.8 to −18.3)</span></td><td class="n">−21.6 <span class="ci">(−26.0 to −16.9)</span></td><td class="n">−11.6 <span class="ci">(−15.7 to −7.3)</span></td><td><strong>Finding:</strong> fewer collapses</td></tr>
+            <tr><th scope="row">Snipers</th><td class="n">+26.7 <span class="ci">(+20.0 to +32.2)</span></td><td class="n">+14.9 <span class="ci">(+11.6 to +19.0)</span></td><td class="n">+19.3 <span class="ci">(+15.4 to +22.9)</span></td><td>Open</td></tr>
+            <tr><th scope="row">Bundled launch</th><td class="n">+25.9 <span class="ci">(+19.7 to +31.2)</span></td><td class="n">+14.5 <span class="ci">(+11.6 to +18.0)</span></td><td class="n">+19.7 <span class="ci">(+16.1 to +23.2)</span></td><td>Open</td></tr>
+            <tr><th scope="row">Early sellers</th><td class="n">+19.4 <span class="ci">(+14.7 to +23.9)</span></td><td class="n">+19.5 <span class="ci">(+17.2 to +22.2)</span></td><td class="n">+16.1 <span class="ci">(+12.6 to +19.2)</span></td><td>Open</td></tr>
+            <tr><th scope="row">A single sale of 5 SOL or more *</th><td class="n">+9.9 <span class="ci">(+4.5 to +14.7)</span></td><td class="n">+8.9 <span class="ci">(+5.2 to +12.1)</span></td><td class="n">+11.3 <span class="ci">(+7.1 to +15.5)</span></td><td>Open</td></tr>
+            <tr><th scope="row">Fewer than 20 buying wallets</th><td class="n">−28.7 <span class="ci">(−41.3 to −13.4)</span></td><td class="n">−36.8 <span class="ci">(−44.6 to −28.5)</span></td><td class="n">−10.5 <span class="ci">(−15.3 to −5.0)</span></td><td>Open</td></tr>
+            <tr><th scope="row">One wallet dominates buying</th><td class="n">−26.3 <span class="ci">(−33.9 to −17.7)</span></td><td class="n">−32.1 <span class="ci">(−38.3 to −25.5)</span></td><td class="n">−11.9 <span class="ci">(−15.3 to −8.2)</span></td><td>Open</td></tr>
+            <tr><th scope="row">Buys under 45&nbsp;% of trading</th><td class="n">+3.2 <span class="ci">(−1.2 to +7.6)</span></td><td class="n">+0.4 <span class="ci">(−3.6 to +4.6)</span></td><td class="n">−17.3 <span class="ci">(−20.3 to −14.1)</span></td><td>Open</td></tr>
+            <tr><th scope="row">Less than 60 SOL in the pool</th><td class="n">too rare to say</td><td class="n">−2.3 <span class="ci">(−7.5 to +3.4)</span></td><td class="n">−9.0 <span class="ci">(−13.1 to −5.1)</span></td><td>Not a finding</td></tr>
+            <tr><th scope="row">Pool lost more than half its SOL</th><td class="n">too rare to say</td><td class="n">too rare to say</td><td class="n">−25.9 <span class="ci">(−29.0 to −22.6)</span></td><td>Not a finding</td></tr>
+            <tr><th scope="row">Ten buyers took 30&nbsp;% †</th><td class="n">−26.5 <span class="ci">(−29.9 to −23.2)</span></td><td class="n">−21.0 <span class="ci">(−23.8 to −17.7)</span></td><td class="n">−28.2 <span class="ci">(−31.7 to −24.7)</span></td><td>No verdict</td></tr>
+            <tr><th scope="row">Creator bought 5&nbsp;% †</th><td class="n">−28.2 <span class="ci">(−33.4 to −22.8)</span></td><td class="n">−19.1 <span class="ci">(−22.3 to −16.1)</span></td><td class="n">−15.7 <span class="ci">(−21.2 to −10.1)</span></td><td>No verdict</td></tr>
+          </tbody>
+        </table></div>
+
+        <p class="tnote">Differences in percentage points, with 95&nbsp;% intervals. "Open" means we don’t know yet.</p>
+
+        <h2>What we can say</h2>
+
+        <ul>
+          <li><strong>"The creator had sold" is associated with more collapses.</strong> In pools with at least 5 SOL, 69.4&nbsp;% of flagged coins collapsed in November, against 49.0&nbsp;% of the rest. In December it was 60.8&nbsp;% against 49.8&nbsp;%. On price alone the gap is much smaller: 5.5 points.</li>
+          <li><strong>Graduating within a minute of launch is associated with fewer collapses.</strong> We don’t know why, and it is not a sign of safety: in pools with at least 5 SOL, 46.1&nbsp;% of those November coins still collapsed.</li>
+          <li><strong>Snipers, bundled launches and early sellers are open.</strong> They look like warnings once tiny pools are set aside, and on price alone. In the full table they point the other way. We haven’t confirmed either reading on new days.</li>
+          <li><strong>The two pool-size flags are not findings.</strong> More than nine in ten of the coins they marked were in the tiny pools our test can’t measure.</li>
+        </ul>
+
+        <p>Both findings are links, not causes. Neither one tells you what a particular coin will do. And neither held on every other measure we checked. Neither showed up when we asked whether the SOL in the pool had halved. When we asked whether the price had halved at any moment in the 30 minutes, the creator-sold gap was only 2.8 points (+0.4 to +5.3) and didn’t pass all our checks against luck. The fast-graduation gap did pass (−12.1 points).</p>
+
+        <h2>What a trade costs</h2>
+
+        <p>Even a coin whose price goes nowhere costs you money. A round trip, one buy and one sell, on a freshly graduated coin costs <strong>about 2.8&nbsp;%</strong> at 0.1 SOL: 2.3 to 2.4&nbsp;% in exchange fees and about 0.45&nbsp;% in execution. Execution is the price you move with your own order, plus what the market does in the two seconds before the order lands.</p>
+
+        <p>We measured this on simulated trades against recorded pools, for rules that buy when a price is rising. Buying at random cost less in execution, 0.23 to 0.27&nbsp;%. Network fees and tips come on top. <a href="/blog/the-toll/">How we measured it</a>.</p>
+
+        <div class="calc" id="calc">
+          <h3>What does your round trip cost?</h3>
+          <div><span class="big" id="tot">2.78&nbsp;%</span></div>
+          <div class="tollbar" id="bar" role="img" aria-label="Round-trip cost split into its parts"></div>
+          <div class="keys" id="keys"></div>
+          <div class="calc-grid">
+            <div><label for="sz">Trade size <span class="v" id="szv">0.10 SOL</span></label><input id="sz" type="range" min="0.01" max="1" step="0.01" value="0.1"></div>
+            <div><label for="pq">SOL in the pool <span class="v" id="pqv">140 SOL</span></label><input id="pq" type="range" min="60" max="400" step="5" value="140"></div>
+            <div><label for="fe">Exchange fee, each side <span class="v" id="fev">1.17 %</span></label><input id="fe" type="range" min="1" max="1.25" step="0.01" value="1.17"></div>
+            <div><label for="dl">Cost of the two-second delay <span class="v" id="dlv">0.30 %</span></label><input id="dl" type="range" min="0" max="0.6" step="0.01" value="0.3"></div>
+            <div><label for="nw">Your network fees and tips, both trades together <span class="v" id="nwv">0 SOL</span></label><input id="nw" type="range" min="0" max="0.01" step="0.0001" value="0"></div>
+          </div>
+          <p id="be" aria-live="polite">Your round trip costs about <b id="b1">2.78&nbsp;%</b>, or <b id="b2">0.00278</b> SOL on a <span id="b3">0.10</span> SOL trade. The price has to rise by about that much before you are even.</p>
+          <p class="hint">This is an estimate, not a quote. It doesn’t cover pools under 60 SOL, and it doesn’t include the chance that the coin collapses. The collapse rates above already include exchange fees, so don’t add the two together.</p>
+        </div>
+
+        <h2>What this doesn’t tell you</h2>
+
+        <ul>
+          <li><strong>Collapses only.</strong> We didn’t test whether flagged coins also rise more or less often, so this says nothing about average returns.</li>
+          <li><strong>One market, one period.</strong> Graduated pump.fun coins on PumpSwap, late 2026. Other exchanges, other months and coins that never graduated may behave differently.</li>
+          <li><strong>One trade.</strong> 0.1 SOL, bought about a minute after graduation. When we valued the sale after 60 minutes instead of 30, both findings pointed the same way.</li>
+          <li><strong>Simulated, not real.</strong> No money was traded for these rates.</li>
+          <li><strong>Tiny pools are unmeasured.</strong> That is more than a third of the coins in the table.</li>
+          <li><strong>Some coins are missing.</strong> We left out 1,102 November coins that our test could not buy, and coins whose window overlapped a serious gap in our recording.</li>
+          <li><strong>Transfers are invisible to us.</strong> If a creator moved coins to another wallet and sold from there, we did not see it.</li>
+        </ul>
+
+        <p class="foot">This is research, not investment advice. The rates are from Half Delta’s own recordings and simulations, and may not hold in the future.</p>
+      </div>
+      <aside class="author" aria-label="About the author">
+        <p>Written by <a href="https://www.linkedin.com/in/slavaboichenko/" rel="noopener">Slava Boichenko</a>, Founding Engineer @ Half Delta Research. The views here are the author's own and are shared on behalf of Half Delta Research only; they do not represent any other employer or organization.</p>
+      </aside>
+    </article>
+  </main>
+  <footer class="site-foot">
+    <div class="site-foot-in">
+      <p>&copy; 2026 Half Delta Research. All rights reserved.</p>
+      <nav aria-label="Footer"><a href="/">Home</a><span aria-hidden="true"> · </span><a href="/blog/">Engineering blog</a><span aria-hidden="true"> · </span><a href="/tools/">Tools</a><span aria-hidden="true"> · </span><a href="/team/">Team</a><span aria-hidden="true"> · </span><a href="https://www.linkedin.com/company/half-delta/" rel="noopener">LinkedIn</a></nav>
+    </div>
+  </footer>
+  <script>
+  {
+    const $ = id => document.getElementById(id);
+    const mix = p => `color-mix(in srgb, var(--signal) ${p}%, var(--paper))`;
+    const parts = [{k:"fee",n:"Exchange fees",c:"var(--signal)"},{k:"imp",n:"Your own price impact",c:mix(68)},{k:"del",n:"Two-second delay",c:mix(42)},{k:"net",n:"Network",c:mix(20)}];
+    $("keys").innerHTML = parts.map(p => `<span><i style="background:${p.c}"></i>${p.n} <b id="k-${p.k}"></b></span>`).join("");
+    const pct = x => x.toFixed(2) + "\u00a0%";
+    // cost = 2f + 2S/Q + d + n/S, as a share of the trade; the same formula as "The toll" plus the reader's network costs
+    const calc = () => {
+      const s=+$("sz").value, q=+$("pq").value, f=+$("fe").value, d=+$("dl").value, n=+$("nw").value;
+      const v={fee:2*f, imp:2*s/q*100, del:d, net:n/s*100}, t=v.fee+v.imp+v.del+v.net;
+      $("szv").textContent=s.toFixed(2)+" SOL"; $("pqv").textContent=q+" SOL"; $("fev").textContent=pct(f); $("dlv").textContent=pct(d);
+      $("nwv").textContent=(n ? n.toFixed(4) : "0")+" SOL";
+      $("tot").textContent=$("b1").textContent=pct(t); $("b2").textContent=(t/100*s).toFixed(5); $("b3").textContent=s.toFixed(2);
+      $("bar").innerHTML=parts.map(p=>`<span style="width:${(v[p.k]/t*100).toFixed(2)}%;background:${p.c}"></span>`).join("");
+      parts.forEach(p=>$("k-"+p.k).textContent=pct(v[p.k]));
+    };
+    ["sz","pq","fe","dl","nw"].forEach(id=>$(id).addEventListener("input",calc)); calc();
+  }
+  </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e14d8b1ceecb42c0a36ab5ed03851e77"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
